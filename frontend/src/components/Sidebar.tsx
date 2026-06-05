@@ -1,33 +1,39 @@
 import { cn } from "@/lib/utils";
-import { Search, Home, User, MessageCircle, Bookmark, Film, Tv, Shield, LogOut, LayoutGrid, Bell } from "lucide-react";
+import { Search, Home, User, MessageCircle, Bookmark, Film, Tv, Shield, LogOut, LayoutGrid, Bell, Globe } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useI18n } from "@/lib/i18n/context";
+import { useState } from "react";
 
-const navItems = [
-  { icon: Home, label: "Home", to: "/" },
-  { icon: Search, label: "Search", to: "/search" },
-  { icon: Film, label: "Movies", to: "/movies" },
-  { icon: Tv, label: "Series", to: "/series" },
-  { icon: LayoutGrid, label: "Genres", to: "/genres" },
-  { icon: Bookmark, label: "Watchlist", to: "/watchlist" },
-  { icon: Bell, label: "Alerts", to: "/notifications" },
-  { icon: MessageCircle, label: "Messages", to: "/messages" },
-  { icon: User, label: "Profile", to: "/profile" },
+const navItemsConfig = [
+  { icon: Home, labelKey: "nav.home", to: "/" },
+  { icon: Search, labelKey: "nav.search", to: "/search" },
+  { icon: Film, labelKey: "nav.movies", to: "/movies" },
+  { icon: Tv, labelKey: "nav.series", to: "/series" },
+  { icon: LayoutGrid, labelKey: "nav.genres", to: "/genres" },
+  { icon: Bookmark, labelKey: "nav.watchlist", to: "/watchlist" },
+  { icon: Bell, labelKey: "nav.alerts", to: "/notifications" },
+  { icon: MessageCircle, labelKey: "nav.messages", to: "/messages" },
+  { icon: User, labelKey: "nav.profile", to: "/profile" },
 ];
 
-const bottomItems = [
-  { icon: Shield, label: "Admin", to: "/admin" },
-  { icon: LogOut, label: "Sign Out", to: "/auth" },
+const bottomItemsConfig = [
+  { icon: Shield, labelKey: "nav.admin", to: "/admin" },
+  { icon: LogOut, labelKey: "nav.signout", to: "/auth" },
 ];
 
 export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { t, language, setLanguage, languages } = useI18n();
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
-  const renderItem = (item: { icon: typeof Home; label: string; to: string }) => {
+  const renderItem = (item: { icon: typeof Home; labelKey: string; to: string }) => {
     const Icon = item.icon;
     const isActive = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+    const label = t(item.labelKey);
+    
     return (
       <Link
-        key={item.label}
+        key={item.labelKey}
         to={item.to}
         className={cn(
           "group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200",
@@ -35,14 +41,14 @@ export function Sidebar() {
             ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
             : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         )}
-        title={item.label}
+        title={label}
       >
         <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
         {isActive && (
           <span className="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-primary" />
         )}
         <span className="pointer-events-none absolute left-12 z-50 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-          {item.label}
+          {label}
         </span>
       </Link>
     );
@@ -54,16 +60,65 @@ export function Sidebar() {
         {/* Logo */}
         <Link to="/" className="mb-6 flex flex-col items-center gap-0.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <span className="text-xs font-bold text-primary-foreground">R</span>
+            <span className="text-xs font-bold text-primary-foreground">S</span>
           </div>
-          <span className="text-[10px] font-semibold text-sidebar-primary">reba</span>
+          <span className="text-[10px] font-semibold text-sidebar-primary">stream</span>
         </Link>
 
-        {navItems.map(renderItem)}
+        {navItemsConfig.map(renderItem)}
       </div>
 
       <div className="flex flex-col items-center gap-1 border-t border-sidebar-border pt-3">
-        {bottomItems.map(renderItem)}
+        {bottomItemsConfig.map(renderItem)}
+
+        {/* Language Switcher */}
+        <div className="relative mt-4 pt-4 border-t border-sidebar-border">
+          <button
+            onClick={() => setLangMenuOpen(!langMenuOpen)}
+            className="group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            title={`Language: ${languages[language].name}`}
+          >
+            <Globe className="h-[18px] w-[18px]" strokeWidth={2} />
+            <span className="pointer-events-none absolute left-12 z-50 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+              {languages[language].flag}
+            </span>
+          </button>
+
+          {/* Language Dropdown Menu */}
+          {langMenuOpen && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setLangMenuOpen(false)}
+              />
+
+              {/* Dropdown */}
+              <div className="absolute left-full top-0 ml-2 z-50 bg-background border border-border rounded-lg shadow-lg overflow-hidden min-w-[160px]">
+                {Object.entries(languages).map(([lang, { name, flag }]) => (
+                  <button
+                    key={lang}
+                    onClick={() => {
+                      setLanguage(lang as any);
+                      setLangMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-3 flex items-center gap-2 transition-colors text-sm ${
+                      language === lang
+                        ? 'bg-primary text-primary-foreground'
+                        : 'hover:bg-accent text-foreground'
+                    }`}
+                  >
+                    <span className="text-lg">{flag}</span>
+                    <span className="font-medium">{name}</span>
+                    {language === lang && (
+                      <span className="ml-auto text-xs">✓</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </aside>
   );

@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Sidebar } from "../components/Sidebar";
+import { I18nProvider } from "../lib/i18n/context";
 
 function NotFoundComponent() {
   return (
@@ -129,13 +130,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Sidebar - Fixed positioning */}
-      <Sidebar />
+      <I18nProvider>
+        {/* Sidebar - Fixed positioning */}
+        <Sidebar />
 
-      {/* Main Content - Offset by fixed sidebar width */}
-      <main className="ml-16 w-[calc(100%-64px)] overflow-x-hidden p-0 min-h-screen bg-background">
-        <Outlet />
-      </main>
+        {/* Main Content - Offset by fixed sidebar width */}
+        <main className="ml-16 w-[calc(100%-64px)] overflow-x-hidden p-0 min-h-screen bg-background">
+          <Outlet />
+        </main>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

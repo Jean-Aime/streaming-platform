@@ -1,0 +1,55 @@
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Language, translations, languages } from './translations';
+
+interface I18nContextType {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: (key: string, defaultValue?: string) => string;
+  languages: typeof languages;
+}
+
+const I18nContext = createContext<I18nContextType | undefined>(undefined);
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<Language>(() => {
+    // Get from localStorage or default to English
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('language') as Language | null;
+      return stored || 'en';
+    }
+    return 'en';
+  });
+
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('language', lang);
+    }
+  };
+
+  const t = (key: string, defaultValue?: string): string => {
+    const value = translations[language]?.[key];
+    return value || defaultValue || key;
+  };
+
+  useEffect(() => {
+    // Set HTML lang attribute
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
+
+  return (
+    <I18nContext.Provider value={{ language, setLanguage, t, languages }}>
+      {children}
+    </I18nContext.Provider>
+  );
+}
+
+export function useI18n() {
+  const context = useContext(I18nContext);
+  if (!context) {
+    throw new Error('useI18n must be used within I18nProvider');
+  }
+  return context;
+}

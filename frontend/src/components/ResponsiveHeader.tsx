@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, X, Search, User } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface ResponsiveHeaderProps {
   onMenuClick?: () => void;
@@ -65,6 +66,9 @@ export function ResponsiveHeader({
               {searchOpen ? <X size={20} /> : <Search size={20} />}
             </button>
           )}
+
+          {/* Language Switcher */}
+          <LanguageSwitcher />
 
           {/* User Menu */}
           <button className="p-2 hover:bg-accent rounded-lg transition-colors">

@@ -1,16 +1,24 @@
-import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { tabs, type TabKey } from "@/lib/movie-data";
+import { type TabKey } from "@/lib/movie-data";
+import { useI18n } from "@/lib/i18n/context";
 
 interface TabNavigationProps {
   activeTab: TabKey;
   onTabChange: (tab: TabKey) => void;
 }
 
+const tabConfig: { key: TabKey; labelKey: string }[] = [
+  { key: "all", labelKey: "tab.all" },
+  { key: "movies", labelKey: "tab.movies" },
+  { key: "series", labelKey: "tab.series" },
+];
+
 export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center gap-8 border-b border-border px-2">
-      {tabs.map((tab) => (
+      {tabConfig.map((tab) => (
         <button
           key={tab.key}
           onClick={() => onTabChange(tab.key)}
@@ -21,7 +29,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
               : "text-muted-foreground hover:text-foreground"
           )}
         >
-          {tab.label}
+          {t(tab.labelKey)}
           {activeTab === tab.key && (
             <span className="absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
           )}
