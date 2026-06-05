@@ -12,7 +12,6 @@ async function build() {
   // Create structure
   await mkdir('.cloudflare', { recursive: true });
   await mkdir('.cloudflare/_worker.js', { recursive: true });
-  await mkdir('.cloudflare/functions', { recursive: true });
 
   // Copy client build (static assets)
   console.log('📁 Copying client assets...');
@@ -22,14 +21,10 @@ async function build() {
   console.log('⚙️  Copying server bundle...');
   await cp('dist/server', '.cloudflare/_worker.js', { recursive: true });
 
-  // Create Cloudflare Pages Function handler
-  console.log('🔧 Creating Pages Function...');
-  const functionCode = `export async function onRequest(context) {
-  const server = await import('../_worker.js/server.js');
-  return server.default.fetch(context.request, context.env, context);
-}`;
-  
-  await writeFile('.cloudflare/functions/[[path]].js', functionCode);
+  // Create _worker.js/index.js entry point
+  console.log('🔧 Creating worker entry point...');
+  const workerCode = `export { default } from './server.js';`;
+  await writeFile('.cloudflare/_worker.js/index.js', workerCode);
 
   // Create _routes.json for proper routing
   const routesConfig = {
