@@ -4,7 +4,7 @@
   "build": {
     "command": "npm run build",
     "cwd": "/",
-    "output_directory": "dist/client",
+    "output_directory": ".cloudflare",
     "watch_paths": ["src/**"]
   },
   "deploy": {
