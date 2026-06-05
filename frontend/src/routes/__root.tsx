@@ -129,17 +129,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex flex-col md:flex-row min-h-screen bg-background">
-        {/* Sidebar - Hidden on mobile, shown on desktop */}
-        <div className="hidden md:block md:w-16 lg:w-64 border-r border-border bg-background">
-          <Sidebar />
-        </div>
+      {/* Sidebar - Fixed positioning */}
+      <Sidebar />
 
-        {/* Main Content */}
-        <main className="flex-1 w-full overflow-x-hidden">
-          <Outlet />
-        </main>
-      </div>
+      {/* Main Content - Offset by fixed sidebar width */}
+      <main className="ml-16 w-[calc(100%-64px)] overflow-x-hidden p-0 min-h-screen bg-background">
+        <Outlet />
+      </main>
     </QueryClientProvider>
   );
 }
