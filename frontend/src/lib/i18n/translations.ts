@@ -67,6 +67,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'common.search': 'Search',
     'common.filter': 'Filter',
     'common.sort': 'Sort',
+    'common.episode': 'Episode',
 
     // Movie Details
     'movie.duration': 'Duration',
@@ -160,6 +161,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'common.search': 'Gushaka',
     'common.filter': 'Gucakanya',
     'common.sort': 'Gutondeka',
+    'common.episode': 'Igice',
 
     // Movie Details
     'movie.duration': 'Igihe',
@@ -253,6 +255,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'common.search': 'Rechercher',
     'common.filter': 'Filtrer',
     'common.sort': 'Trier',
+    'common.episode': 'Épisode',
 
     // Movie Details
     'movie.duration': 'Durée',
@@ -346,6 +349,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'common.search': 'Tafuta',
     'common.filter': 'Chuja',
     'common.sort': 'Panga',
+    'common.episode': 'Sehemu',
 
     // Movie Details
     'movie.duration': 'Muda',

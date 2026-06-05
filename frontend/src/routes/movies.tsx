@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ContentRow } from "@/components/ContentRow";
 import { MovieCard } from "@/components/MovieCard";
 import { allItems, genreLabels, movieData, type Genre } from "@/lib/movie-data";
+import { useI18n } from "@/lib/i18n/context";
 
 const genreEnum = z.enum(["all", "action", "drama", "horror", "romance", "comedy", "scifi", "originals", "documentary"]);
 
@@ -30,6 +31,7 @@ const filterChips: { key: "all" | Genre; label: string }[] = [
 ];
 
 function MoviesPage() {
+  const { t } = useI18n();
   const { genre } = Route.useSearch();
 
   const matches = (g: Genre) => genre === "all" || genre === g;
@@ -40,9 +42,9 @@ function MoviesPage() {
   return (
     <div className="min-h-screen bg-background px-6 pb-12 pt-10 md:px-12">
       <header className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">Filme</p>
+        <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">{t('nav.movies')}</p>
         <h1 className="mt-2 text-4xl font-black text-foreground md:text-5xl">
-          {genre === "all" ? "All Movies" : `${genreLabels[genre as Genre]} Picks`}
+          {genre === "all" ? t('nav.movies') : `${genreLabels[genre as Genre]} Picks`}
         </h1>
         <p className="mt-3 max-w-xl text-sm text-muted-foreground">
           Explore blockbusters, indie gems, and exclusive releases curated for you.

@@ -24,18 +24,19 @@ export interface MovieItem {
   subtitle: string;
   genre: Genre;
   badge?: { text: string; variant: "green" | "teal" | "orange" | "red" };
+  translationId?: string;
 }
 
 export const movieData: Record<"trending" | "newReleases" | "comingSoon" | "popular", MovieItem[]> = {
   trending: [
-    { image: poster1, title: "XO, Kitty", subtitle: "Jovi", genre: "romance", badge: { text: "S1 EP1", variant: "green" } },
-    { image: poster2, title: "Tom Clancy's Jack Ryan", subtitle: "Sikov", genre: "action", badge: { text: "Filme", variant: "green" } },
-    { image: poster3, title: "My Strange Hero", subtitle: "Savimbi", genre: "comedy", badge: { text: "Series", variant: "teal" } },
-    { image: poster4, title: "The Price of Confession", subtitle: "Mungeli", genre: "drama", badge: { text: "Series", variant: "teal" } },
-    { image: poster5, title: "Golden Scenery of Tomorrow", subtitle: "B.Man", genre: "drama", badge: { text: "Series", variant: "teal" } },
-    { image: poster6, title: "Brothers Under the Sun", subtitle: "Siniya", genre: "drama", badge: { text: "Filme", variant: "green" } },
-    { image: poster1, title: "An Empress and I", subtitle: "Vj Tcr", genre: "romance", badge: { text: "Filme", variant: "green" } },
-    { image: poster2, title: "My Dearest", subtitle: "Siniya", genre: "romance", badge: { text: "Filme", variant: "green" } },
+    { image: poster1, title: "XO, Kitty", subtitle: "Jovi", genre: "romance", badge: { text: "S1 EP1", variant: "green" }, translationId: "xo-kitty" },
+    { image: poster2, title: "Tom Clancy's Jack Ryan", subtitle: "Sikov", genre: "action", badge: { text: "Filme", variant: "green" }, translationId: "jack-ryan" },
+    { image: poster3, title: "My Strange Hero", subtitle: "Savimbi", genre: "comedy", badge: { text: "Series", variant: "teal" }, translationId: "my-strange-hero" },
+    { image: poster4, title: "The Price of Confession", subtitle: "Mungeli", genre: "drama", badge: { text: "Series", variant: "teal" }, translationId: "price-of-confession" },
+    { image: poster5, title: "Golden Scenery of Tomorrow", subtitle: "B.Man", genre: "drama", badge: { text: "Series", variant: "teal" }, translationId: "golden-scenery" },
+    { image: poster6, title: "Brothers Under the Sun", subtitle: "Siniya", genre: "drama", badge: { text: "Filme", variant: "green" }, translationId: "brothers-sun" },
+    { image: poster1, title: "An Empress and I", subtitle: "Vj Tcr", genre: "romance", badge: { text: "Filme", variant: "green" }, translationId: "empress-and-i" },
+    { image: poster2, title: "My Dearest", subtitle: "Siniya", genre: "romance", badge: { text: "Filme", variant: "green" }, translationId: "my-dearest" },
   ],
   newReleases: [
     { image: poster3, title: "My Strange Hero S1", subtitle: "Savimbi", genre: "comedy", badge: { text: "S1 EP6", variant: "green" } },

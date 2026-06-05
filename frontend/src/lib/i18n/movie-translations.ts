@@ -3,13 +3,13 @@
  * This ensures every movie displays correctly regardless of language selection
  */
 
+import { Language } from './translations';
+
 export interface MovieTranslation {
   title: string;
   description: string;
   subtitle: string;
 }
-
-export type Language = 'en' | 'rw' | 'fr' | 'sw';
 
 export const movieTranslations: Record<string, Record<Language, MovieTranslation>> = {
   // XO, Kitty

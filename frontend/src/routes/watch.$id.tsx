@@ -5,6 +5,8 @@ import { allItems, movieData } from "@/lib/movie-data";
 import { ContentRow } from "@/components/ContentRow";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
+import { getMovieTranslation } from "@/lib/i18n/movie-translations";
 
 const SAMPLE_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
@@ -19,15 +21,22 @@ export const Route = createFileRoute("/watch/$id")({
 });
 
 function WatchPage() {
+  const { t, language } = useI18n();
   const { id } = Route.useParams();
   const title = decodeURIComponent(id);
   const item = allItems.find((m) => m.title === title) ?? allItems[0];
   const isSeries = !!item.badge?.text.match(/^S\d/i);
   const related = allItems.filter((m) => m.title !== item.title).slice(0, 10);
 
+  // Get translated movie title and description
+  const movieTranslation = item.translationId ? getMovieTranslation(item.translationId, language) : null;
+  const displayTitle = movieTranslation?.title || item.title;
+  const displaySubtitle = movieTranslation?.subtitle || item.subtitle;
+  const displayDescription = movieTranslation?.description || item.title;
+
   const episodes = Array.from({ length: isSeries ? 8 : 1 }).map((_, i) => ({
     n: i + 1,
-    title: isSeries ? `Episode ${i + 1}` : item.title,
+    title: isSeries ? `${t('common.episode')} ${i + 1}` : displayTitle,
     duration: ["42 min", "38 min", "45 min", "40 min"][i % 4],
   }));
   const [activeEp, setActiveEp] = useState(0);
@@ -59,15 +68,14 @@ function WatchPage() {
               {item.badge?.text ?? "Featured"}
             </p>
             <h1 className="mt-2 text-4xl font-black tracking-tight text-foreground md:text-5xl">
-              {item.title}
+              {displayTitle}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Directed by {item.subtitle} · 2026 · 2h 18m · HD · {item.genre}
+              Directed by {displaySubtitle} · 2026 · 2h 18m · HD · {item.genre}
             </p>
 
             <p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              An immersive cinematic experience streamed at edge speed via the Cloudflare network.
-              Dive into a story that blends suspense, emotion, and breathtaking visuals across every scene.
+              {displayDescription}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">

@@ -3,6 +3,7 @@ import { Search, Home, User, Bookmark, Film, Tv, LogOut, LayoutGrid, Bell, Globe
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n/context";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 const navItemsConfig = [
   { icon: Home, labelKey: "nav.home", to: "/" },
@@ -23,6 +24,7 @@ export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t, language, setLanguage, languages } = useI18n();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
 
   const renderItem = (item: { icon: typeof Home; labelKey: string; to: string }) => {
     const Icon = item.icon;
@@ -53,46 +55,64 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="fixed left-0 top-0 z-50 flex h-screen w-16 flex-col items-center justify-between bg-sidebar py-6">
-      <div className="flex flex-col items-center gap-1">
-        {/* Logo */}
-        <Link to="/" className="mb-6 flex flex-col items-center gap-0.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <span className="text-xs font-bold text-primary-foreground">S</span>
+    <>
+      {/* Sidebar - Responsive width: mobile 14 (56px), tablet 16 (64px), desktop 16 (64px) */}
+      <aside className="fixed left-0 top-0 z-50 flex h-screen w-14 sm:w-16 flex-col items-center justify-between bg-sidebar py-4 sm:py-6">
+        <div className="flex flex-col items-center gap-1">
+          {/* Logo - Responsive sizing */}
+          <Link to="/" className="mb-4 sm:mb-6 flex flex-col items-center gap-0.5">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-primary">
+              <span className="text-xs font-bold text-primary-foreground">S</span>
+            </div>
+            <span className="text-[9px] sm:text-[10px] font-semibold text-sidebar-primary">stream</span>
+          </Link>
+
+          {/* Navigation items - Responsive spacing */}
+          <div className="flex flex-col items-center gap-0.5 sm:gap-1">
+            {navItemsConfig.map(renderItem)}
           </div>
-          <span className="text-[10px] font-semibold text-sidebar-primary">stream</span>
-        </Link>
+        </div>
 
-        {navItemsConfig.map(renderItem)}
-      </div>
+        {/* Bottom section - Sign out + Language */}
+        <div className="flex flex-col items-center gap-0.5 sm:gap-1 border-t border-sidebar-border pt-2 sm:pt-3">
+          {bottomItemsConfig.map(renderItem)}
 
-      <div className="flex flex-col items-center gap-1 border-t border-sidebar-border pt-3">
-        {bottomItemsConfig.map(renderItem)}
+          {/* Language Switcher - Responsive */}
+          <div className="relative mt-2 sm:mt-4 pt-2 sm:pt-4 border-t border-sidebar-border">
+            <button
+              onClick={() => setLangMenuOpen(!langMenuOpen)}
+              className="group relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl transition-all duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              title={`Language: ${languages[language].name}`}
+            >
+              <Globe className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2} />
+              <span className="pointer-events-none absolute left-12 z-50 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                {languages[language].flag}
+              </span>
+            </button>
+          </div>
+        </div>
+      </aside>
 
-        {/* Language Switcher */}
-        <div className="relative mt-4 pt-4 border-t border-sidebar-border">
-          <button
-            onClick={() => setLangMenuOpen(!langMenuOpen)}
-            className="group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            title={`Language: ${languages[language].name}`}
-          >
-            <Globe className="h-[18px] w-[18px]" strokeWidth={2} />
-            <span className="pointer-events-none absolute left-12 z-50 whitespace-nowrap rounded-md bg-popover px-2 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-              {languages[language].flag}
-            </span>
-          </button>
+      {/* Language Modal - Professional centered dialog */}
+      {langMenuOpen && createPortal(
+        <>
+          {/* Backdrop - Dark overlay */}
+          <div
+            className="fixed inset-0 z-[9998] bg-black/70 backdrop-blur-sm"
+            onClick={() => setLangMenuOpen(false)}
+          />
 
-          {/* Language Dropdown Menu - Responsive */}
-          {langMenuOpen && (
-            <>
-              {/* Backdrop */}
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setLangMenuOpen(false)}
-              />
+          {/* Modal Dialog - Centered */}
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-700 rounded-xl shadow-2xl overflow-hidden">
+              {/* Header */}
+              <div className="px-6 py-8 text-center border-b border-slate-700">
+                <h2 className="text-2xl font-bold text-primary mb-2">Language / Ururimi</h2>
+                <p className="text-sm text-slate-400">Choose your language</p>
+              </div>
 
-              {/* Dropdown - Position above on mobile, right on desktop */}
-              <div className="fixed bottom-20 left-1/2 -translate-x-1/2 md:absolute md:bottom-auto md:left-full md:translate-x-0 md:top-0 md:ml-2 z-50 bg-background border border-border rounded-lg shadow-2xl overflow-hidden w-48 md:w-auto md:min-w-[180px]">
+              {/* Language Options */}
+              <div className="px-6 py-6 space-y-3">
                 {Object.entries(languages).map(([lang, { name, flag }]) => (
                   <button
                     key={lang}
@@ -100,24 +120,41 @@ export function Sidebar() {
                       setLanguage(lang as any);
                       setLangMenuOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors text-sm font-medium ${
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border-2 transition-all font-semibold text-base ${
                       language === lang
-                        ? 'bg-primary text-primary-foreground'
-                        : 'hover:bg-accent text-foreground'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-600 hover:bg-slate-800'
                     }`}
                   >
-                    <span className="text-xl">{flag}</span>
-                    <span className="flex-1">{name}</span>
-                    {language === lang && (
-                      <span className="text-xs font-bold">✓</span>
-                    )}
+                    <span className="text-2xl">{flag}</span>
+                    <span className="flex-1 text-left">{name}</span>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                      language === lang
+                        ? 'border-primary bg-primary'
+                        : 'border-slate-600'
+                    }`}>
+                      {language === lang && (
+                        <span className="text-white text-xs font-bold">✓</span>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>
-            </>
-          )}
-        </div>
-      </div>
-    </aside>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-slate-700">
+                <button
+                  onClick={() => setLangMenuOpen(false)}
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-lg transition-all"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
+    </>
   );
 }

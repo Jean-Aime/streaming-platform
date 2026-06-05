@@ -135,8 +135,8 @@ function RootComponent() {
           {/* Sidebar - Fixed positioning */}
           <Sidebar />
 
-          {/* Main Content - Responsive offset */}
-          <main className="flex-1 ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
+          {/* Main Content - Responsive offset: mobile 56px (w-14), tablet/desktop 64px (w-16) */}
+          <main className="flex-1 ml-14 sm:ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
             <Outlet />
           </main>
         </div>
