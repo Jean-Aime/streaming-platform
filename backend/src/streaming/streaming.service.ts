@@ -332,4 +332,130 @@ export class StreamingService {
       throw new BadRequestException('Failed to delete movie stream');
     }
   }
+
+  /**
+   * Get adaptive quality based on bandwidth
+   */
+  getAdaptiveQuality(bandwidthMbps: number): string {
+    if (bandwidthMbps >= 25) return 'original';
+    if (bandwidthMbps >= 10) return '720p';
+    if (bandwidthMbps >= 5) return '480p';
+    return '360p';
+  }
+
+  /**
+   * Get recommended quality options based on bandwidth
+   */
+  getRecommendedQualities(bandwidthMbps: number): Array<{ quality: string; bitrate: string; recommended: boolean }> {
+    const allQualities = [
+      { quality: 'Original', bitrate: '8000-15000 kbps', minBandwidth: 25 },
+      { quality: '720p', bitrate: '2500-5000 kbps', minBandwidth: 10 },
+      { quality: '480p', bitrate: '1000-2500 kbps', minBandwidth: 5 },
+      { quality: '360p', bitrate: '500-1000 kbps', minBandwidth: 2 },
+    ];
+
+    return allQualities.map((q) => ({
+      quality: q.quality,
+      bitrate: q.bitrate,
+      recommended: bandwidthMbps >= q.minBandwidth,
+    }));
+  }
+
+  /**
+   * Save resume position for a movie
+   */
+  async saveResumePosition(userId: string, movieId: string, position: number): Promise<void> {
+    try {
+      await this.prisma.watchHistory.upsert({
+        where: {
+          userId_movieId_seriesId: {
+            userId,
+            movieId,
+            seriesId: '',
+          },
+        },
+        update: { progress: position },
+        create: {
+          userId,
+          movieId,
+          progress: position,
+          duration: 0,
+        },
+      });
+
+      this.logger.debug(`Resume position saved: user ${userId}, movie ${movieId}, position ${position}`);
+    } catch (error) {
+      this.logger.error(`Error saving resume position: ${error.message}`);
+      throw new BadRequestException('Failed to save resume position');
+    }
+  }
+
+  /**
+   * Get resume position for a movie
+   */
+  async getResumePosition(userId: string, movieId: string): Promise<number> {
+    try {
+      const watchHistory = await this.prisma.watchHistory.findUnique({
+        where: {
+          userId_movieId_seriesId: {
+            userId,
+            movieId,
+            seriesId: '',
+          },
+        },
+        select: { progress: true },
+      });
+
+      return watchHistory?.progress || 0;
+    } catch (error) {
+      this.logger.error(`Error getting resume position: ${error.message}`);
+      return 0;
+    }
+  }
+
+  /**
+   * Get subtitle options for a movie
+   */
+  async getSubtitles(movieId: string): Promise<Array<{ language: string; url: string }>> {
+    try {
+      const movie = await this.prisma.movie.findUnique({
+        where: { id: movieId },
+        select: { subtitles: true },
+      });
+
+      if (!movie || !movie.subtitles || movie.subtitles.length === 0) {
+        return [];
+      }
+
+      return movie.subtitles.map((lang) => ({
+        language: lang,
+        url: `/api/streaming/subtitles/${movieId}/${lang}.vtt`,
+      }));
+    } catch (error) {
+      this.logger.error(`Error getting subtitles: ${error.message}`);
+      return [];
+    }
+  }
+
+  /**
+   * Get complete playback session info
+   */
+  async getPlaybackSession(userId: string, movieId: string) {
+    try {
+      const [playbackInfo, resumePosition, subtitles] = await Promise.all([
+        this.getPlaybackInfo(movieId, userId),
+        this.getResumePosition(userId, movieId),
+        this.getSubtitles(movieId),
+      ]);
+
+      return {
+        ...playbackInfo,
+        resumePosition,
+        subtitles,
+      };
+    } catch (error) {
+      this.logger.error(`Error getting playback session: ${error.message}`);
+      throw new BadRequestException('Failed to get playback session');
+    }
+  }
 }
