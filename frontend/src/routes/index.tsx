@@ -3,15 +3,16 @@ import { useState } from "react";
 import { HeroBanner } from "@/components/HeroBanner";
 import { TabNavigation } from "@/components/TabNavigation";
 import { ContentRow } from "@/components/ContentRow";
+import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { movieData, type TabKey } from "@/lib/movie-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Reba - Watch Movies & Series" },
-      { name: "description", content: "Discover and stream the best movies and series on Reba. Watch the latest releases, trending content, and timeless classics." },
-      { property: "og:title", content: "Reba - Watch Movies & Series" },
-      { property: "og:description", content: "Discover and stream the best movies and series on Reba." },
+      { title: "Streaming Platform - Watch Movies & Series" },
+      { name: "description", content: "Discover and stream the best movies and series. Watch the latest releases, trending content, and timeless classics." },
+      { property: "og:title", content: "Streaming Platform - Watch Movies & Series" },
+      { property: "og:description", content: "Discover and stream the best movies and series." },
     ],
   }),
   component: Index,
@@ -26,29 +27,29 @@ function Index() {
       <HeroBanner />
 
       {/* Content Section */}
-      <div className="px-6 pb-12 pt-8 md:px-12">
+      <ResponsiveContainer className="pb-12 pt-8 md:pt-12">
         {/* Tabs */}
-        <div className="mb-8">
+        <div className="mb-8 overflow-x-auto">
           <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
 
         {/* Section Title */}
-        <h2 className="mb-6 text-2xl font-bold text-foreground">
-          Rangiza Filme cg Serie
+        <h2 className="mb-6 text-xl md:text-2xl lg:text-3xl font-bold text-foreground">
+          Featured Content
         </h2>
 
         {/* Trending Row */}
         <ContentRow title="Most Popular" items={movieData.trending} />
 
         {/* New Releases */}
-        <ContentRow title="Filme zigezweho" items={movieData.newReleases} />
+        <ContentRow title="New Releases" items={movieData.newReleases} />
 
         {/* Coming Soon */}
-        <ContentRow title="Filme zikunzwe" items={movieData.comingSoon} />
+        <ContentRow title="Coming Soon" items={movieData.comingSoon} />
 
         {/* Popular */}
         <ContentRow title="Movies and Series" items={movieData.popular} />
-      </div>
+      </ResponsiveContainer>
     </div>
   );
 }
