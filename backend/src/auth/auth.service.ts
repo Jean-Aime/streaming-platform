@@ -1,9 +1,10 @@
-import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, BadRequestException, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '@/prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -122,5 +123,97 @@ export class AuthService {
     });
 
     return { token };
+  }
+
+  async requestPasswordReset(email: string) {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    const resetToken = randomBytes(32).toString('hex');
+    const resetTokenHash = await bcrypt.hash(resetToken, 10);
+    const resetTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetToken: resetTokenHash,
+        resetTokenExpiry,
+      },
+    });
+
+    return { message: 'Password reset email sent', resetToken };
+  }
+
+  async resetPassword(resetToken: string, newPassword: string) {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        resetTokenExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    const isValidToken = await bcrypt.compare(resetToken, user.resetToken || '');
+    if (!isValidToken) {
+      throw new BadRequestException('Invalid reset token');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        resetToken: null,
+        resetTokenExpiry: null,
+      },
+    });
+
+    return { message: 'Password reset successfully' };
+  }
+
+  async verifyEmail(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { emailVerified: true },
+    });
+
+    return { message: 'Email verified successfully' };
+  }
+
+  async handleFailedLogin(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return;
+
+    const failedAttempts = (user.failedLoginAttempts || 0) + 1;
+    const maxAttempts = 5;
+
+    if (failedAttempts >= maxAttempts) {
+      const lockoutExpiry = new Date(Date.now() + 30 * 60 * 1000);
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          isActive: false,
+          lockoutExpiry,
+          failedLoginAttempts: failedAttempts,
+        },
+      });
+      throw new ConflictException('Account locked due to too many failed login attempts');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { failedLoginAttempts: failedAttempts },
+    });
+  }
+
+  async resetFailedLoginAttempts(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { failedLoginAttempts: 0 },
+    });
   }
 }

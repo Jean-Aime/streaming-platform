@@ -161,4 +161,139 @@ export class MoviesService {
 
     return { movies, total, skip, take };
   }
+
+  async filterByRating(minRating: number, maxRating: number, skip = 0, take = 20) {
+    const movies = await this.prisma.movie.findMany({
+      where: {
+        status: 'PUBLISHED',
+        rating: { gte: minRating, lte: maxRating },
+      },
+      skip,
+      take,
+      include: { genre: true },
+      orderBy: { rating: 'desc' },
+    });
+
+    const total = await this.prisma.movie.count({
+      where: {
+        status: 'PUBLISHED',
+        rating: { gte: minRating, lte: maxRating },
+      },
+    });
+
+    return { movies, total, skip, take };
+  }
+
+  async filterByReleaseDate(startDate: Date, endDate: Date, skip = 0, take = 20) {
+    const movies = await this.prisma.movie.findMany({
+      where: {
+        status: 'PUBLISHED',
+        releaseDate: { gte: startDate, lte: endDate },
+      },
+      skip,
+      take,
+      include: { genre: true },
+      orderBy: { releaseDate: 'desc' },
+    });
+
+    const total = await this.prisma.movie.count({
+      where: {
+        status: 'PUBLISHED',
+        releaseDate: { gte: startDate, lte: endDate },
+      },
+    });
+
+    return { movies, total, skip, take };
+  }
+
+  async getTopRated(limit = 10) {
+    return this.prisma.movie.findMany({
+      where: { status: 'PUBLISHED' },
+      orderBy: { rating: 'desc' },
+      take: limit,
+      include: { genre: true },
+    });
+  }
+
+  async advancedSearch(
+    query?: string,
+    genreIds?: string[],
+    minRating?: number,
+    maxRating?: number,
+    startDate?: Date,
+    endDate?: Date,
+    skip = 0,
+    take = 20,
+  ) {
+    const where: any = { status: 'PUBLISHED' };
+
+    if (query) {
+      where.OR = [
+        { title: { contains: query, mode: 'insensitive' } },
+        { description: { contains: query, mode: 'insensitive' } },
+        { director: { contains: query, mode: 'insensitive' } },
+      ];
+    }
+
+    if (genreIds && genreIds.length > 0) {
+      where.genre = { some: { id: { in: genreIds } } };
+    }
+
+    if (minRating !== undefined || maxRating !== undefined) {
+      where.rating = {};
+      if (minRating !== undefined) where.rating.gte = minRating;
+      if (maxRating !== undefined) where.rating.lte = maxRating;
+    }
+
+    if (startDate || endDate) {
+      where.releaseDate = {};
+      if (startDate) where.releaseDate.gte = startDate;
+      if (endDate) where.releaseDate.lte = endDate;
+    }
+
+    const [movies, total] = await Promise.all([
+      this.prisma.movie.findMany({
+        where,
+        skip,
+        take,
+        include: { genre: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.movie.count({ where }),
+    ]);
+
+    return { movies, total, skip, take };
+  }
+
+  async getSortedMovies(sortBy: 'trending' | 'new' | 'popular' | 'rating' = 'new', skip = 0, take = 20) {
+    const orderBy: any = {};
+
+    switch (sortBy) {
+      case 'trending':
+        orderBy.views = 'desc';
+        break;
+      case 'popular':
+        orderBy.views = 'desc';
+        break;
+      case 'rating':
+        orderBy.rating = 'desc';
+        break;
+      case 'new':
+      default:
+        orderBy.releaseDate = 'desc';
+    }
+
+    const [movies, total] = await Promise.all([
+      this.prisma.movie.findMany({
+        where: { status: 'PUBLISHED' },
+        skip,
+        take,
+        include: { genre: true },
+        orderBy,
+      }),
+      this.prisma.movie.count({ where: { status: 'PUBLISHED' } }),
+    ]);
+
+    return { movies, total, skip, take };
+  }
 }

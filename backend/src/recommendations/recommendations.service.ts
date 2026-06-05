@@ -183,4 +183,135 @@ export class RecommendationsService {
       throw error;
     }
   }
+
+  /**
+   * Get recommendations based on user ratings
+   */
+  async getRecommendationsByRatings(userId: string, limit = 10) {
+    try {
+      const userRatings = await this.prisma.rating.findMany({
+        where: { userId },
+        include: { movie: { include: { genre: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+
+      if (userRatings.length === 0) {
+        return this.getTrendingMovies(limit);
+      }
+
+      const highRatedMovies = userRatings
+        .filter((r) => r.rating >= 4)
+        .map((r) => r.movie);
+
+      const genreIds = new Set<string>();
+      highRatedMovies.forEach((movie) => {
+        if (movie?.genre) {
+          movie.genre.forEach((g) => {
+            genreIds.add(g.id);
+          });
+        }
+      });
+
+      const recommendations = await this.prisma.movie.findMany({
+        where: {
+          status: 'PUBLISHED',
+          genre: { some: { id: { in: Array.from(genreIds) } } },
+          id: { notIn: highRatedMovies.map((m) => m.id) },
+        },
+        orderBy: { rating: 'desc' },
+        take: limit,
+        include: { genre: true },
+      });
+
+      return recommendations;
+    } catch (error) {
+      this.logger.error(`Error getting rating-based recommendations: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Get collaborative recommendations (users who watched similar movies)
+   */
+  async getCollaborativeRecommendations(userId: string, limit = 10) {
+    try {
+      const userWatchHistory = await this.prisma.watchHistory.findMany({
+        where: { userId },
+        select: { movieId: true },
+      });
+
+      if (userWatchHistory.length === 0) {
+        return this.getTrendingMovies(limit);
+      }
+
+      const watchedMovieIds = userWatchHistory.map((w) => w.movieId);
+
+      const similarUsers = await this.prisma.watchHistory.findMany({
+        where: {
+          userId: { not: userId },
+          movieId: { in: watchedMovieIds },
+        },
+        select: { userId: true },
+        distinct: ['userId'],
+        take: 10,
+      });
+
+      if (similarUsers.length === 0) {
+        return this.getTrendingMovies(limit);
+      }
+
+      const similarUserIds = similarUsers.map((u) => u.userId);
+
+      const recommendations = await this.prisma.movie.findMany({
+        where: {
+          status: 'PUBLISHED',
+          watchHistory: {
+            some: { userId: { in: similarUserIds } },
+          },
+          id: { notIn: watchedMovieIds },
+        },
+        orderBy: { views: 'desc' },
+        take: limit,
+        include: { genre: true },
+      });
+
+      return recommendations;
+    } catch (error) {
+      this.logger.error(`Error getting collaborative recommendations: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Get personalized recommendations combining multiple strategies
+   */
+  async getAdvancedRecommendations(userId: string, limit = 10) {
+    try {
+      const [genreBasedRecs, ratingBasedRecs, collaborativeRecs] = await Promise.all([
+        this.getRecommendations(userId, Math.ceil(limit / 3)),
+        this.getRecommendationsByRatings(userId, Math.ceil(limit / 3)),
+        this.getCollaborativeRecommendations(userId, Math.ceil(limit / 3)),
+      ]);
+
+      const movieMap = new Map<string, any>();
+      const addMovies = (movies: any[]) => {
+        movies.forEach((movie) => {
+          if (!movieMap.has(movie.id)) {
+            movieMap.set(movie.id, movie);
+          }
+        });
+      };
+
+      addMovies(genreBasedRecs);
+      addMovies(ratingBasedRecs);
+      addMovies(collaborativeRecs);
+
+      const recommendations = Array.from(movieMap.values()).slice(0, limit);
+      return recommendations;
+    } catch (error) {
+      this.logger.error(`Error getting advanced recommendations: ${error.message}`);
+      throw error;
+    }
+  }
 }
