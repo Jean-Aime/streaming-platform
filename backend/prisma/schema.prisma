@@ -1,0 +1,317 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  username  String     @unique
+  password  String
+  firstName String?
+  lastName  String?
+  avatar    String?
+  role      UserRole   @default(USER)
+  isActive  Boolean    @default(true)
+  emailVerified Boolean @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  watchHistory  WatchHistory[]
+  watchlist     Watchlist[]
+  ratings       Rating[]
+  comments      Comment[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  MODERATOR
+}
+
+model Movie {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  posterUrl   String
+  bannerUrl   String
+  trailerUrl  String?
+  duration    Int
+  releaseDate DateTime
+  rating      Float    @default(0)
+  views       Int      @default(0)
+  language    String   @default("en")
+  subtitles   String[] @default([])
+  cast        String[]
+  director    String
+  genre       Genre[]
+  status      ContentStatus @default(PUBLISHED)
+  
+  bunnyStreamId String?
+  bunnyStreamUrl String?
+  hlsUrl      String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  watchHistory  WatchHistory[]
+  watchlist     Watchlist[]
+  ratings       Rating[]
+  comments      Comment[]
+  ads           Ad[]
+
+  @@map("movies")
+}
+
+model Series {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  posterUrl   String
+  bannerUrl   String
+  trailerUrl  String?
+  releaseDate DateTime
+  rating      Float    @default(0)
+  views       Int      @default(0)
+  language    String   @default("en")
+  cast        String[]
+  director    String
+  genre       Genre[]
+  status      ContentStatus @default(PUBLISHED)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  episodes    Episode[]
+  watchHistory WatchHistory[]
+  watchlist   Watchlist[]
+  ratings     Rating[]
+  comments    Comment[]
+
+  @@map("series")
+}
+
+model Episode {
+  id        String   @id @default(cuid())
+  seriesId  String
+  series    Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  
+  title     String
+  description String
+  episodeNumber Int
+  seasonNumber Int
+  duration  Int
+  releaseDate DateTime
+  
+  bunnyStreamId String?
+  bunnyStreamUrl String?
+  hlsUrl    String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([seriesId, seasonNumber, episodeNumber])
+  @@map("episodes")
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String @unique
+  slug  String @unique
+  description String?
+  icon  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  genres Genre[]
+
+  @@map("categories")
+}
+
+model Genre {
+  id    String @id @default(cuid())
+  name  String @unique
+  slug  String @unique
+  categoryId String
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  movies Movie[]
+  series Series[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("genres")
+}
+
+model WatchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  
+  episodeId String?
+  
+  watchedAt DateTime @default(now())
+  duration  Int      @default(0)
+  progress  Float    @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId, seriesId])
+  @@map("watch_history")
+}
+
+model Watchlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  
+  addedAt   DateTime @default(now())
+
+  @@unique([userId, movieId, seriesId])
+  @@map("watchlists")
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId, seriesId])
+  @@map("ratings")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  
+  content   String
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model Ad {
+  id        String   @id @default(cuid())
+  title     String
+  description String?
+  imageUrl  String
+  videoUrl  String?
+  targetUrl String?
+  
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  
+  placement AdPlacement @default(PRE_ROLL)
+  status    AdStatus @default(ACTIVE)
+  
+  startDate DateTime
+  endDate   DateTime
+  
+  impressions Int @default(0)
+  clicks    Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ads")
+}
+
+enum AdPlacement {
+  PRE_ROLL
+  MID_ROLL
+  POST_ROLL
+  BANNER
+  SIDEBAR
+}
+
+enum AdStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title     String
+  message   String
+  type      NotificationType
+  isRead    Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  NEW_RELEASE
+  WATCHLIST_UPDATE
+  COMMENT_REPLY
+  RATING_ALERT
+  SYSTEM
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  COMING_SOON
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  date      DateTime @default(now())
+  
+  totalViews Int @default(0)
+  totalWatchTime Int @default(0)
+  activeUsers Int @default(0)
+  newUsers Int @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("analytics")
+}
