@@ -77,20 +77,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Reba - Stream Movies & Series" },
-      { name: "description", content: "Watch your favorite movies and series on Reba. Stream the latest releases, classics, and exclusive content." },
-      { name: "author", content: "Reba" },
-      { property: "og:title", content: "Reba - Stream Movies & Series" },
-      { property: "og:description", content: "Watch your favorite movies and series on Reba." },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes" },
+      { httpEquiv: "X-UA-Compatible", content: "IE=edge" },
+      { title: "Streaming Platform - Watch Movies & Series" },
+      { name: "description", content: "Professional streaming platform. Watch your favorite movies and series. Stream the latest releases, classics, and exclusive content." },
+      { name: "author", content: "Streaming Platform" },
+      { name: "theme-color", content: "#000000" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Streaming" },
+      { property: "og:title", content: "Streaming Platform - Watch Movies & Series" },
+      { property: "og:description", content: "Professional streaming platform with thousands of movies and series." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Reba" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@StreamingPlatform" },
+      { name: "format-detection", content: "telephone=no" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        rel: "icon",
+        href: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▶</text></svg>",
       },
     ],
   }),
@@ -119,9 +129,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen bg-background">
-        <Sidebar />
-        <main className="ml-16 flex-1">
+      <div className="flex flex-col md:flex-row min-h-screen bg-background">
+        {/* Sidebar - Hidden on mobile, shown on desktop */}
+        <div className="hidden md:block md:w-16 lg:w-64 border-r border-border bg-background">
+          <Sidebar />
+        </div>
+
+        {/* Main Content */}
+        <main className="flex-1 w-full overflow-x-hidden">
           <Outlet />
         </main>
       </div>
