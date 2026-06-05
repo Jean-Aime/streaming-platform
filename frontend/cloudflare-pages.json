@@ -4,6 +4,7 @@
   "build": {
     "command": "npm run build",
     "cwd": "/",
+    "output_directory": ".output/public",
     "watch_paths": ["src/**"]
   },
   "deploy": {
