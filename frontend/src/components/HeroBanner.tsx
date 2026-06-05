@@ -6,7 +6,7 @@ export function HeroBanner() {
   const { t } = useI18n();
 
   return (
-    <section className="relative w-full h-[45vh] md:h-[55vh] lg:h-[65vh] min-h-[350px] overflow-hidden bg-background">
+    <section className="relative w-full h-[40vh] sm:h-[45vh] md:h-[55vh] lg:h-[65vh] min-h-[300px] overflow-hidden bg-background">
       {/* Background Image - Full width, full height */}
       <img
         src={heroBanner}
@@ -15,11 +15,11 @@ export function HeroBanner() {
       />
 
       {/* Dark Gradient Overlay - Left to right */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/40" />
       
-      {/* Content Container - Positioned absolutely, no extra space */}
-      <div className="absolute inset-0 flex items-center">
-        <div className="w-full md:w-1/2 px-4 sm:px-6 md:px-8 lg:px-12 ml-0">
+      {/* Content Container - Positioned absolutely, centered */}
+      <div className="absolute inset-0 flex items-center justify-start">
+        <div className="w-full sm:w-4/5 md:w-1/2 px-3 sm:px-6 md:px-8 lg:px-12 ml-0 max-w-2xl">
           <div className="space-y-3 sm:space-y-4 md:space-y-5">
             {/* Director / Subtitle */}
             <p className="text-xs sm:text-xs md:text-sm font-medium tracking-[0.3em] text-primary/90 uppercase">

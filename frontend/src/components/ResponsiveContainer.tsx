@@ -21,7 +21,7 @@ export function ResponsiveContainer({
   maxWidth = 'full',
 }: ResponsiveContainerProps) {
   return (
-    <div className={`w-full px-4 sm:px-6 md:px-8 lg:px-12 mx-auto ${maxWidthClasses[maxWidth]} ${className}`}>
+    <div className={`w-full px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 mx-auto ${maxWidthClasses[maxWidth]} ${className}`}>
       {children}
     </div>
   );

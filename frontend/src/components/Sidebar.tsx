@@ -82,7 +82,7 @@ export function Sidebar() {
             </span>
           </button>
 
-          {/* Language Dropdown Menu */}
+          {/* Language Dropdown Menu - Responsive */}
           {langMenuOpen && (
             <>
               {/* Backdrop */}
@@ -91,8 +91,8 @@ export function Sidebar() {
                 onClick={() => setLangMenuOpen(false)}
               />
 
-              {/* Dropdown */}
-              <div className="absolute left-full top-0 ml-2 z-50 bg-background border border-border rounded-lg shadow-lg overflow-hidden min-w-[160px]">
+              {/* Dropdown - Position above on mobile, right on desktop */}
+              <div className="fixed bottom-20 left-1/2 -translate-x-1/2 md:absolute md:bottom-auto md:left-full md:translate-x-0 md:top-0 md:ml-2 z-50 bg-background border border-border rounded-lg shadow-2xl overflow-hidden w-48 md:w-auto md:min-w-[180px]">
                 {Object.entries(languages).map(([lang, { name, flag }]) => (
                   <button
                     key={lang}
@@ -100,16 +100,16 @@ export function Sidebar() {
                       setLanguage(lang as any);
                       setLangMenuOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-3 flex items-center gap-2 transition-colors text-sm ${
+                    className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors text-sm font-medium ${
                       language === lang
                         ? 'bg-primary text-primary-foreground'
                         : 'hover:bg-accent text-foreground'
                     }`}
                   >
-                    <span className="text-lg">{flag}</span>
-                    <span className="font-medium">{name}</span>
+                    <span className="text-xl">{flag}</span>
+                    <span className="flex-1">{name}</span>
                     {language === lang && (
-                      <span className="ml-auto text-xs">✓</span>
+                      <span className="text-xs font-bold">✓</span>
                     )}
                   </button>
                 ))}

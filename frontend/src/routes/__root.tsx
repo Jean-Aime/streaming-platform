@@ -131,13 +131,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        {/* Sidebar - Fixed positioning */}
-        <Sidebar />
+        <div className="flex min-h-screen bg-background">
+          {/* Sidebar - Fixed positioning */}
+          <Sidebar />
 
-        {/* Main Content - Offset by fixed sidebar width */}
-        <main className="ml-16 w-[calc(100%-64px)] overflow-x-hidden p-0 min-h-screen bg-background">
-          <Outlet />
-        </main>
+          {/* Main Content - Responsive offset */}
+          <main className="flex-1 ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
+            <Outlet />
+          </main>
+        </div>
       </I18nProvider>
     </QueryClientProvider>
   );
