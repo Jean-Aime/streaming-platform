@@ -17,9 +17,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.genres': 'Genres',
     'nav.watchlist': 'Watchlist',
     'nav.alerts': 'Alerts',
-    'nav.messages': 'Messages',
     'nav.profile': 'Profile',
-    'nav.admin': 'Admin',
     'nav.signout': 'Sign Out',
 
     // Hero Banner
@@ -95,13 +93,6 @@ export const translations: Record<Language, Record<string, string>> = {
     'user.firstName': 'First Name',
     'user.lastName': 'Last Name',
 
-    // Admin
-    'admin.dashboard': 'Dashboard',
-    'admin.users': 'Users',
-    'admin.movies': 'Movies',
-    'admin.analytics': 'Analytics',
-    'admin.settings': 'Settings',
-
     // Errors
     'error.notFound': 'Page not found',
     'error.unauthorized': 'Unauthorized',
@@ -119,9 +110,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.genres': 'Ubwoko',
     'nav.watchlist': 'Urutonde rw\'uko reba',
     'nav.alerts': 'Iyifuzo',
-    'nav.messages': 'Ubutumwa',
     'nav.profile': 'Profil',
-    'nav.admin': 'Umuyobozi',
     'nav.signout': 'Sohoka',
 
     // Hero Banner
@@ -197,13 +186,6 @@ export const translations: Record<Language, Record<string, string>> = {
     'user.firstName': 'Izina Ryambere',
     'user.lastName': 'Izina Ryanyuma',
 
-    // Admin
-    'admin.dashboard': 'Paneli',
-    'admin.users': 'Abakoresha',
-    'admin.movies': 'Filime',
-    'admin.analytics': 'Ibisobanuro',
-    'admin.settings': 'Igenamigambi',
-
     // Errors
     'error.notFound': 'Paji ntabwo yaboneka',
     'error.unauthorized': 'Nta mahirwe',
@@ -221,9 +203,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.genres': 'Genres',
     'nav.watchlist': 'Ma liste',
     'nav.alerts': 'Alertes',
-    'nav.messages': 'Messages',
     'nav.profile': 'Profil',
-    'nav.admin': 'Admin',
     'nav.signout': 'Déconnexion',
 
     // Hero Banner
@@ -299,13 +279,6 @@ export const translations: Record<Language, Record<string, string>> = {
     'user.firstName': 'Prénom',
     'user.lastName': 'Nom',
 
-    // Admin
-    'admin.dashboard': 'Tableau de bord',
-    'admin.users': 'Utilisateurs',
-    'admin.movies': 'Films',
-    'admin.analytics': 'Analytique',
-    'admin.settings': 'Paramètres',
-
     // Errors
     'error.notFound': 'Page non trouvée',
     'error.unauthorized': 'Non autorisé',
@@ -323,9 +296,7 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.genres': 'Aina',
     'nav.watchlist': 'Orodha ya Kutazama',
     'nav.alerts': 'Arifa',
-    'nav.messages': 'Ujumbe',
     'nav.profile': 'Wasifu',
-    'nav.admin': 'Msimamizi',
     'nav.signout': 'Toka',
 
     // Hero Banner
@@ -400,13 +371,6 @@ export const translations: Record<Language, Record<string, string>> = {
     'user.username': 'Jina la Mtumiaji',
     'user.firstName': 'Jina la Kwanza',
     'user.lastName': 'Jina la Mwisho',
-
-    // Admin
-    'admin.dashboard': 'Dashibodi',
-    'admin.users': 'Watumiaji',
-    'admin.movies': 'Filamu',
-    'admin.analytics': 'Uchambuzi',
-    'admin.settings': 'Mipangilio',
 
     // Errors
     'error.notFound': 'Ukurasa haupatikani',

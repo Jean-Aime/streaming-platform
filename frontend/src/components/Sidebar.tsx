@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Search, Home, User, MessageCircle, Bookmark, Film, Tv, Shield, LogOut, LayoutGrid, Bell, Globe } from "lucide-react";
+import { Search, Home, User, Bookmark, Film, Tv, LogOut, LayoutGrid, Bell, Globe } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n/context";
 import { useState } from "react";
@@ -12,12 +12,10 @@ const navItemsConfig = [
   { icon: LayoutGrid, labelKey: "nav.genres", to: "/genres" },
   { icon: Bookmark, labelKey: "nav.watchlist", to: "/watchlist" },
   { icon: Bell, labelKey: "nav.alerts", to: "/notifications" },
-  { icon: MessageCircle, labelKey: "nav.messages", to: "/messages" },
   { icon: User, labelKey: "nav.profile", to: "/profile" },
 ];
 
 const bottomItemsConfig = [
-  { icon: Shield, labelKey: "nav.admin", to: "/admin" },
   { icon: LogOut, labelKey: "nav.signout", to: "/auth" },
 ];
 
