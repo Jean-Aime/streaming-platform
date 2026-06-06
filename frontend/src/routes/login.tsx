@@ -1,10 +1,13 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useI18n } from "@/lib/i18n/context";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, Copy, Check } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, any>) => ({
+    redirect: search.redirect || "/",
+  }),
   head: () => ({
     meta: [
       { title: "Login — Reba" },
@@ -14,15 +17,22 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+const DEFAULT_ADMIN = {
+  email: "admin@streaming.local",
+  password: "Admin@123456",
+};
+
 function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { login, isLoading, error, clearError } = useAuth();
+  const { redirect } = useSearch({ from: Route.id });
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState("");
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,10 +46,23 @@ function LoginPage() {
 
     try {
       await login(email, password);
-      navigate({ to: "/" });
+      navigate({ to: redirect || "/admin/dashboard" });
     } catch (err) {
       setLocalError(error || "Login failed");
     }
+  };
+
+  const fillAdminCredentials = () => {
+    setEmail(DEFAULT_ADMIN.email);
+    setPassword(DEFAULT_ADMIN.password);
+    setLocalError("");
+    clearError();
+  };
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
   };
 
   return (
@@ -53,6 +76,52 @@ function LoginPage() {
             </div>
             <h1 className="text-3xl font-black text-foreground">Reba</h1>
             <p className="text-sm text-muted-foreground mt-2">Sign in to your account</p>
+          </div>
+
+          {/* Default Credentials Info */}
+          <div className="mb-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+            <p className="text-xs font-semibold text-blue-500 mb-3">📌 DEFAULT ADMIN CREDENTIALS</p>
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between bg-background p-2 rounded">
+                <span className="text-muted-foreground">
+                  <span className="font-semibold">Email:</span> {DEFAULT_ADMIN.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(DEFAULT_ADMIN.email, "email")}
+                  className="p-1 hover:bg-accent rounded transition-colors"
+                >
+                  {copiedField === "email" ? (
+                    <Check className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <Copy className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </button>
+              </div>
+              <div className="flex items-center justify-between bg-background p-2 rounded">
+                <span className="text-muted-foreground">
+                  <span className="font-semibold">Password:</span> {DEFAULT_ADMIN.password}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(DEFAULT_ADMIN.password, "password")}
+                  className="p-1 hover:bg-accent rounded transition-colors"
+                >
+                  {copiedField === "password" ? (
+                    <Check className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <Copy className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={fillAdminCredentials}
+              className="w-full mt-3 px-3 py-2 text-xs font-semibold bg-blue-500/20 hover:bg-blue-500/30 text-blue-500 rounded transition-colors"
+            >
+              Auto-fill Admin Credentials
+            </button>
           </div>
 
           {/* Error Message */}

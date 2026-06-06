@@ -2,10 +2,11 @@ import { redirect } from "@tanstack/react-router";
 
 export async function requireAdminAuth() {
   const auth = localStorage.getItem("auth");
+  
   if (!auth) {
     throw redirect({
       to: "/login",
-      search: { redirect: "/admin" },
+      search: { redirect: "/admin/dashboard" },
     });
   }
 
@@ -14,13 +15,13 @@ export async function requireAdminAuth() {
     if (!token) {
       throw redirect({
         to: "/login",
-        search: { redirect: "/admin" },
+        search: { redirect: "/admin/dashboard" },
       });
     }
   } catch (error) {
     throw redirect({
       to: "/login",
-      search: { redirect: "/admin" },
+      search: { redirect: "/admin/dashboard" },
     });
   }
 }
