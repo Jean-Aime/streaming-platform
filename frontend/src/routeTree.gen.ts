@@ -26,6 +26,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WatchIdRouteImport } from './routes/watch.$id'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminLayoutRouteImport } from './routes/admin.layout'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminContentManagerRouteImport } from './routes/admin.content-manager'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
@@ -116,6 +117,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLayoutRoute = AdminLayoutRouteImport.update({
+  id: '/layout',
+  path: '/layout',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/layout': typeof AdminLayoutRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/layout': typeof AdminLayoutRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/layout': typeof AdminLayoutRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-manager'
     | '/admin/dashboard'
+    | '/admin/layout'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-manager'
     | '/admin/dashboard'
+    | '/admin/layout'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/content-manager'
     | '/admin/dashboard'
+    | '/admin/layout'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -415,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/layout': {
+      id: '/admin/layout'
+      path: '/layout'
+      fullPath: '/admin/layout'
+      preLoaderRoute: typeof AdminLayoutRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/dashboard': {
       id: '/admin/dashboard'
       path: '/dashboard'
@@ -451,6 +470,7 @@ interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminContentManagerRoute: typeof AdminContentManagerRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminLayoutRoute: typeof AdminLayoutRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -461,6 +481,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminContentManagerRoute: AdminContentManagerRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminLayoutRoute: AdminLayoutRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,

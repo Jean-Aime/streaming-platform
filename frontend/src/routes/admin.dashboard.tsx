@@ -2,8 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { AlertCircle, CheckCircle, Database, Server, Activity, Users, Film, DollarSign } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
+import { requireAdminAuth } from "@/lib/auth/admin-guard";
 
 export const Route = createFileRoute("/admin/dashboard")({
+  beforeLoad: async () => {
+    await requireAdminAuth();
+  },
   head: () => ({
     meta: [
       { title: "Admin Dashboard — Reba" },

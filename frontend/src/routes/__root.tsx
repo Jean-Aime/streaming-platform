@@ -6,12 +6,13 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Sidebar } from "../components/Sidebar";
+import { PublicLayout } from "../components/PublicLayout";
 import { I18nProvider } from "../lib/i18n/context";
 import { AuthProvider } from "../lib/auth/auth-context";
 import { WatchlistProvider } from "../lib/watchlist/watchlist-context";
@@ -133,6 +134,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -143,15 +146,13 @@ function RootComponent() {
               <ReviewProvider>
                 <PaymentProvider>
                   <SocialProvider>
-                    <div className="flex min-h-screen bg-background">
-                      {/* Sidebar - Fixed positioning */}
-                      <Sidebar />
-
-                      {/* Main Content - Responsive offset: mobile 56px (w-14), tablet/desktop 64px (w-16) */}
-                      <main className="flex-1 ml-14 sm:ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
+                    {isAdminRoute ? (
+                      <Outlet />
+                    ) : (
+                      <PublicLayout>
                         <Outlet />
-                      </main>
-                    </div>
+                      </PublicLayout>
+                    )}
                   </SocialProvider>
                 </PaymentProvider>
               </ReviewProvider>

@@ -2,8 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, Search } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
+import { requireAdminAuth } from "@/lib/auth/admin-guard";
 
 export const Route = createFileRoute("/admin/content-manager")({
+  beforeLoad: async () => {
+    await requireAdminAuth();
+  },
   head: () => ({
     meta: [
       { title: "Content Management — Reba Admin" },
