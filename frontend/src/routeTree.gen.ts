@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WatchlistRouteImport } from './routes/watchlist'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SeriesRouteImport } from './routes/series'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as GenresRouteImport } from './routes/genres'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -24,12 +26,19 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WatchIdRouteImport } from './routes/watch.$id'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminContentManagerRouteImport } from './routes/admin.content-manager'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 
 const WatchlistRoute = WatchlistRouteImport.update({
   id: '/watchlist',
   path: '/watchlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeriesRoute = SeriesRouteImport.update({
@@ -60,6 +69,11 @@ const MoviesRoute = MoviesRouteImport.update({
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GenresRoute = GenresRouteImport.update({
@@ -102,6 +116,16 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentManagerRoute = AdminContentManagerRouteImport.update({
+  id: '/content-manager',
+  path: '/content-manager',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
@@ -118,15 +142,19 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/series': typeof SeriesRoute
+  '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/content-manager': typeof AdminContentManagerRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -136,15 +164,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/series': typeof SeriesRoute
+  '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/content-manager': typeof AdminContentManagerRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -156,15 +188,19 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
+  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/series': typeof SeriesRoute
+  '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/content-manager': typeof AdminContentManagerRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
@@ -177,15 +213,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/genres'
+    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
     | '/profile'
     | '/search'
     | '/series'
+    | '/signup'
     | '/watchlist'
     | '/admin/analytics'
     | '/admin/content'
+    | '/admin/content-manager'
+    | '/admin/dashboard'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -195,15 +235,19 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/genres'
+    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
     | '/profile'
     | '/search'
     | '/series'
+    | '/signup'
     | '/watchlist'
     | '/admin/analytics'
     | '/admin/content'
+    | '/admin/content-manager'
+    | '/admin/dashboard'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -214,15 +258,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/genres'
+    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
     | '/profile'
     | '/search'
     | '/series'
+    | '/signup'
     | '/watchlist'
     | '/admin/analytics'
     | '/admin/content'
+    | '/admin/content-manager'
+    | '/admin/dashboard'
     | '/admin/settings'
     | '/admin/users'
     | '/watch/$id'
@@ -234,12 +282,14 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   GenresRoute: typeof GenresRoute
+  LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
   MoviesRoute: typeof MoviesRoute
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   SearchRoute: typeof SearchRoute
   SeriesRoute: typeof SeriesRoute
+  SignupRoute: typeof SignupRoute
   WatchlistRoute: typeof WatchlistRoute
   WatchIdRoute: typeof WatchIdRoute
 }
@@ -251,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/watchlist'
       fullPath: '/watchlist'
       preLoaderRoute: typeof WatchlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/series': {
@@ -293,6 +350,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/genres': {
@@ -351,6 +415,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content-manager': {
+      id: '/admin/content-manager'
+      path: '/content-manager'
+      fullPath: '/admin/content-manager'
+      preLoaderRoute: typeof AdminContentManagerRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content': {
       id: '/admin/content'
       path: '/content'
@@ -371,6 +449,8 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminContentRoute: typeof AdminContentRoute
+  AdminContentManagerRoute: typeof AdminContentManagerRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -379,6 +459,8 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminContentRoute: AdminContentRoute,
+  AdminContentManagerRoute: AdminContentManagerRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -391,12 +473,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   GenresRoute: GenresRoute,
+  LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
   MoviesRoute: MoviesRoute,
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   SearchRoute: SearchRoute,
   SeriesRoute: SeriesRoute,
+  SignupRoute: SignupRoute,
   WatchlistRoute: WatchlistRoute,
   WatchIdRoute: WatchIdRoute,
 }

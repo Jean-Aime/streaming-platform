@@ -1,6 +1,8 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Film, Users, BarChart3, Settings } from "lucide-react";
+import { LayoutDashboard, Film, Users, BarChart3, Settings, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { useAuth } from "@/lib/auth/auth-context";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -12,8 +14,8 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
-const tabs = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+const navItems = [
+  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/content", label: "Content", icon: Film },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
@@ -22,45 +24,112 @@ const tabs = [
 
 function AdminLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { logout, user } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-surface/60 backdrop-blur">
-        <div className="flex items-center justify-between px-6 py-4 md:px-10">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Admin</p>
-            <h1 className="text-2xl font-black text-foreground">Reba Control Center</h1>
-          </div>
-          <div className="hidden items-center gap-3 md:flex">
-            <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
-              Live · Cloudflare
-            </span>
+    <div className="flex min-h-screen bg-background">
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          "fixed left-0 top-0 h-screen w-64 border-r border-border bg-surface transition-transform duration-300 z-40",
+          !sidebarOpen && "-translate-x-full md:translate-x-0"
+        )}
+      >
+        {/* Logo */}
+        <div className="border-b border-border p-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
+              <span className="text-lg font-black text-primary-foreground">A</span>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Admin</p>
+              <p className="text-sm font-bold text-foreground">Reba</p>
+            </div>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-border px-6 md:px-10">
-          {tabs.map((t) => {
-            const active = t.exact ? pathname === t.to : pathname.startsWith(t.to);
+
+        {/* Navigation */}
+        <nav className="space-y-2 p-4">
+          {navItems.map((item) => {
+            const active = pathname === item.to || pathname.startsWith(item.to);
             return (
               <Link
-                key={t.to}
-                to={t.to}
+                key={item.to}
+                to={item.to}
+                onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  "flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors",
+                  "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                   active
-                    ? "border-primary text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 )}
               >
-                <t.icon className="h-4 w-4" />
-                {t.label}
+                <item.icon className="h-5 w-5" />
+                {item.label}
               </Link>
             );
           })}
         </nav>
-      </header>
 
-      <main className="px-6 py-8 md:px-10">
-        <Outlet />
-      </main>
+        {/* User Info */}
+        <div className="absolute bottom-0 left-0 right-0 border-t border-border p-4">
+          <div className="mb-4 rounded-lg bg-accent/50 p-3">
+            <p className="text-xs text-muted-foreground">Logged in as</p>
+            <p className="text-sm font-semibold text-foreground">{user?.name || user?.email}</p>
+          </div>
+          <button
+            onClick={() => logout()}
+            className="flex w-full items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 md:ml-64">
+        {/* Top Header */}
+        <header className="sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur">
+          <div className="flex items-center justify-between px-6 py-4">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="md:hidden p-2 hover:bg-accent rounded-lg transition-colors"
+              >
+                {sidebarOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </button>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">Control Center</p>
+                <h1 className="text-2xl font-black text-foreground">Reba Admin</h1>
+              </div>
+            </div>
+            <div className="hidden items-center gap-3 md:flex">
+              <span className="rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-500">
+                ● Live
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="p-6 md:p-10">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
     </div>
   );
 }

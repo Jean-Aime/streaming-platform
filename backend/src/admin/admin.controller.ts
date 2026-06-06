@@ -80,6 +80,12 @@ export class AdminController {
 
   // ============ ANALYTICS ============
 
+  @Get('stats')
+  @ApiOperation({ summary: 'Get platform statistics (Admin only)' })
+  async getStats() {
+    return this.adminService.getStats();
+  }
+
   @Get('dashboard')
   @ApiOperation({ summary: 'Get dashboard statistics (Admin only)' })
   async getDashboardStats() {

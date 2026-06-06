@@ -316,6 +316,37 @@ export class AdminService {
   }
 
   /**
+   * Get platform statistics
+   */
+  async getStats() {
+    try {
+      const [totalUsers, totalMovies, totalReviews, activeSubscriptions] = await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.movie.count(),
+        this.prisma.review.count(),
+        this.prisma.subscription.count({
+          where: { status: 'active' },
+        }),
+      ]);
+
+      const totalRevenue = await this.prisma.invoice.aggregate({
+        _sum: { amount: true },
+      });
+
+      return {
+        totalUsers,
+        totalMovies,
+        totalReviews,
+        totalRevenue: totalRevenue._sum.amount || 0,
+        activeSubscriptions,
+      };
+    } catch (error) {
+      this.logger.error(`Error fetching stats: ${error.message}`);
+      throw new BadRequestException('Failed to fetch statistics');
+    }
+  }
+
+  /**
    * Get dashboard statistics
    */
   async getDashboardStats() {
