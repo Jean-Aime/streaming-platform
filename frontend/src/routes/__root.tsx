@@ -13,6 +13,12 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Sidebar } from "../components/Sidebar";
 import { I18nProvider } from "../lib/i18n/context";
+import { AuthProvider } from "../lib/auth/auth-context";
+import { WatchlistProvider } from "../lib/watchlist/watchlist-context";
+import { SearchProvider } from "../lib/search/search-context";
+import { ReviewProvider } from "../lib/reviews/reviews-context";
+import { PaymentProvider } from "../lib/payment/payment-context";
+import { SocialProvider } from "../lib/social/social-context";
 
 function NotFoundComponent() {
   return (
@@ -131,15 +137,27 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <div className="flex min-h-screen bg-background">
-          {/* Sidebar - Fixed positioning */}
-          <Sidebar />
+        <AuthProvider>
+          <WatchlistProvider>
+            <SearchProvider>
+              <ReviewProvider>
+                <PaymentProvider>
+                  <SocialProvider>
+                    <div className="flex min-h-screen bg-background">
+                      {/* Sidebar - Fixed positioning */}
+                      <Sidebar />
 
-          {/* Main Content - Responsive offset: mobile 56px (w-14), tablet/desktop 64px (w-16) */}
-          <main className="flex-1 ml-14 sm:ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
-            <Outlet />
-          </main>
-        </div>
+                      {/* Main Content - Responsive offset: mobile 56px (w-14), tablet/desktop 64px (w-16) */}
+                      <main className="flex-1 ml-14 sm:ml-16 overflow-x-hidden p-0 min-h-screen bg-background w-full">
+                        <Outlet />
+                      </main>
+                    </div>
+                  </SocialProvider>
+                </PaymentProvider>
+              </ReviewProvider>
+            </SearchProvider>
+          </WatchlistProvider>
+        </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>
   );
