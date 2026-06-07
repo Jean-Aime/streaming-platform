@@ -8,7 +8,7 @@ export function useAuthGuard() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate({ to: '/login' });
+      navigate({ to: '/auth' });
     }
   }, [isAuthenticated, navigate]);
 

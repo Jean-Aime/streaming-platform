@@ -192,7 +192,7 @@ function SignupPage() {
           {/* Login Link */}
           <p className="text-center text-sm text-muted-foreground mt-6">
             Already have an account?{" "}
-            <a href="/login" className="text-primary hover:underline font-semibold">
+            <a href="/auth" className="text-primary hover:underline font-semibold">
               Sign in
             </a>
           </p>

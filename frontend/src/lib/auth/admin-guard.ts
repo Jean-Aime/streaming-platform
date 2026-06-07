@@ -5,7 +5,7 @@ export async function requireAdminAuth() {
   
   if (!auth) {
     throw redirect({
-      to: "/login",
+      to: "/auth",
       search: { redirect: "/admin/dashboard" },
     });
   }
@@ -14,13 +14,13 @@ export async function requireAdminAuth() {
     const { token } = JSON.parse(auth);
     if (!token) {
       throw redirect({
-        to: "/login",
+        to: "/auth",
         search: { redirect: "/admin/dashboard" },
       });
     }
   } catch (error) {
     throw redirect({
-      to: "/login",
+      to: "/auth",
       search: { redirect: "/admin/dashboard" },
     });
   }

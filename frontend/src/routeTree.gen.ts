@@ -17,8 +17,8 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as GenresRouteImport } from './routes/genres'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -71,14 +71,14 @@ const MessagesRoute = MessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const GenresRoute = GenresRouteImport.update({
   id: '/genres',
   path: '/genres',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -140,8 +140,8 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
-  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
@@ -162,8 +162,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
-  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
@@ -186,8 +186,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/auth': typeof AuthRoute
   '/genres': typeof GenresRoute
-  '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
   '/notifications': typeof NotificationsRoute
@@ -211,8 +211,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/auth'
     | '/genres'
-    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
@@ -233,8 +233,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/genres'
-    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
@@ -256,8 +256,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/auth'
     | '/genres'
-    | '/login'
     | '/messages'
     | '/movies'
     | '/notifications'
@@ -280,8 +280,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AuthRoute: typeof AuthRoute
   GenresRoute: typeof GenresRoute
-  LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
   MoviesRoute: typeof MoviesRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -351,18 +351,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/genres': {
       id: '/genres'
       path: '/genres'
       fullPath: '/genres'
       preLoaderRoute: typeof GenresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -472,8 +472,8 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  AuthRoute: AuthRoute,
   GenresRoute: GenresRoute,
-  LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
   MoviesRoute: MoviesRoute,
   NotificationsRoute: NotificationsRoute,

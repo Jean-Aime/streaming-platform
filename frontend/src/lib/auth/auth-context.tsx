@@ -56,16 +56,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
-      if (!response.ok) throw new Error('Login failed');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Login failed');
+      }
 
       const data = await response.json();
-      setUserState(data.user);
+      const user = {
+        id: data.id,
+        email: data.email,
+        name: data.username || data.firstName || data.email,
+        role: data.role,
+        avatar: data.avatar,
+        createdAt: data.createdAt || new Date().toISOString(),
+      };
+      setUserState(user);
       setTokenState(data.token);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed';
@@ -80,16 +91,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/auth/signup', {
+      const response = await fetch('http://localhost:3000/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify({ 
+          email, 
+          password, 
+          username: name.split(' ')[0],
+          firstName: name.split(' ')[0],
+          lastName: name.split(' ')[1] || '',
+        }),
       });
 
-      if (!response.ok) throw new Error('Signup failed');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Signup failed');
+      }
 
       const data = await response.json();
-      setUserState(data.user);
+      const user = {
+        id: data.id,
+        email: data.email,
+        name: data.username || data.firstName || data.email,
+        role: data.role,
+        avatar: data.avatar,
+        createdAt: data.createdAt || new Date().toISOString(),
+      };
+      setUserState(user);
       setTokenState(data.token);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Signup failed';
