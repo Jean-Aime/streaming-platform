@@ -17,38 +17,52 @@ export interface ApiError {
   data?: unknown;
 }
 
+const AUTH_STORAGE_KEY = 'auth';
+
 class ApiClient {
   private baseUrl: string;
-  private token: string | null = null;
 
   constructor(baseUrl: string = API_URL) {
     this.baseUrl = baseUrl;
-    this.loadToken();
   }
 
-  private loadToken() {
-    const auth = localStorage.getItem('auth');
-    if (auth) {
-      try {
-        const { token } = JSON.parse(auth);
-        this.token = token;
-      } catch (e) {
-        console.error('Failed to load token from storage');
-      }
+  /**
+   * Always read the token from storage so it stays in sync with the auth
+   * context across the lifetime of the app (login/logout/refresh).
+   */
+  getToken(): string | null {
+    if (typeof localStorage === 'undefined') return null;
+    const auth = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!auth) return null;
+    try {
+      const parsed = JSON.parse(auth);
+      return parsed.token ?? null;
+    } catch {
+      return null;
     }
   }
 
   setToken(token: string | null) {
-    this.token = token;
-    if (token) {
-      localStorage.setItem('auth', JSON.stringify({ token }));
-    } else {
-      localStorage.removeItem('auth');
+    if (typeof localStorage === 'undefined') return;
+    if (!token) {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      return;
     }
-  }
-
-  getToken(): string | null {
-    return this.token;
+    // Merge with any existing stored auth (e.g. the user object) so we don't
+    // clobber it.
+    let existing: Record<string, unknown> = {};
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (raw) {
+      try {
+        existing = JSON.parse(raw);
+      } catch {
+        existing = {};
+      }
+    }
+    localStorage.setItem(
+      AUTH_STORAGE_KEY,
+      JSON.stringify({ ...existing, token }),
+    );
   }
 
   private getHeaders(): HeadersInit {
@@ -56,8 +70,9 @@ class ApiClient {
       'Content-Type': 'application/json',
     };
 
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+    const token = this.getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
 
     return headers;
@@ -65,6 +80,11 @@ class ApiClient {
 
   private async handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
+      // Token expired or invalid — clear stored auth so the app reflects it.
+      if (response.status === 401 && typeof localStorage !== 'undefined') {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+
       const error: ApiError = {
         status: response.status,
         message: `HTTP ${response.status}`,
@@ -157,9 +177,9 @@ export const movieApi = {
   getNewReleases: (limit = 10) => 
     apiClient.get(`/movies/new-releases?limit=${limit}`),
   search: (query: string, skip = 0, take = 20) => 
-    apiClient.get(`/movies/search?q=${query}&skip=${skip}&take=${take}`),
+    apiClient.get(`/movies/search?q=${encodeURIComponent(query)}&skip=${skip}&take=${take}`),
   getByGenre: (genreId: string, skip = 0, take = 20) => 
-    apiClient.get(`/movies/genre/${genreId}?skip=${skip}&take=${take}`),
+    apiClient.get(`/movies/genre/${encodeURIComponent(genreId)}?skip=${skip}&take=${take}`),
 };
 
 // Series API
@@ -268,4 +288,16 @@ export const adminApi = {
     apiClient.post(`/admin/users/${id}/ban`, {}),
   unbanUser: (id: string) => 
     apiClient.post(`/admin/users/${id}/unban`, {}),
+};
+
+// Social API
+export const socialApi = {
+  follow: (userId: string) =>
+    apiClient.post(`/social/follow/${encodeURIComponent(userId)}`, {}),
+  unfollow: (userId: string) =>
+    apiClient.delete(`/social/follow/${encodeURIComponent(userId)}`),
+  getFollowers: () => apiClient.get('/social/followers'),
+  getFollowing: () => apiClient.get('/social/following'),
+  share: (data: { movieId: string; platform: string; message?: string }) =>
+    apiClient.post('/social/share', data),
 };

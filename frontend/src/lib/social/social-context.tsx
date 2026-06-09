@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { apiClient } from '@/lib/api/client';
 
 export interface UserProfile {
   id: string;
@@ -79,12 +80,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
 
   const followUser = async (userId: string) => {
     try {
-      const response = await fetch(`/api/social/follow/${userId}`, {
-        method: 'POST',
-      });
-      if (!response.ok) throw new Error('Failed to follow user');
-      
-      const user = await response.json();
+      const user = await apiClient.post<UserProfile>(
+        `/social/follow/${encodeURIComponent(userId)}`,
+        {},
+      );
       setFollowing((prev) => [...prev, user]);
     } catch (err) {
       console.error('Failed to follow user:', err);
@@ -94,11 +93,7 @@ export function SocialProvider({ children }: { children: ReactNode }) {
 
   const unfollowUser = async (userId: string) => {
     try {
-      const response = await fetch(`/api/social/follow/${userId}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) throw new Error('Failed to unfollow user');
-      
+      await apiClient.delete(`/social/follow/${encodeURIComponent(userId)}`);
       setFollowing((prev) => prev.filter((u) => u.id !== userId));
     } catch (err) {
       console.error('Failed to unfollow user:', err);
@@ -112,14 +107,11 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     message?: string
   ) => {
     try {
-      const response = await fetch('/api/social/share', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movieId, platform, message }),
+      const share = await apiClient.post<Share>('/social/share', {
+        movieId,
+        platform,
+        message,
       });
-      if (!response.ok) throw new Error('Failed to share movie');
-      
-      const share = await response.json();
       setShares((prev) => [share, ...prev]);
     } catch (err) {
       console.error('Failed to share movie:', err);
@@ -133,14 +125,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     message?: string
   ) => {
     try {
-      const response = await fetch('/api/social/recommend', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ movieId, toUserId, message }),
-      });
-      if (!response.ok) throw new Error('Failed to recommend movie');
-      
-      const recommendation = await response.json();
+      const recommendation = await apiClient.post<Recommendation>(
+        '/social/recommend',
+        { movieId, toUserId, message },
+      );
       setRecommendations((prev) => [recommendation, ...prev]);
     } catch (err) {
       console.error('Failed to recommend movie:', err);
@@ -150,12 +138,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
 
   const acceptRecommendation = async (recommendationId: string) => {
     try {
-      const response = await fetch(
-        `/api/social/recommendations/${recommendationId}/accept`,
-        { method: 'POST' }
+      await apiClient.post(
+        `/social/recommendations/${encodeURIComponent(recommendationId)}/accept`,
+        {},
       );
-      if (!response.ok) throw new Error('Failed to accept recommendation');
-      
       setRecommendations((prev) =>
         prev.map((r) =>
           r.id === recommendationId ? { ...r, status: 'accepted' } : r
@@ -169,12 +155,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
 
   const rejectRecommendation = async (recommendationId: string) => {
     try {
-      const response = await fetch(
-        `/api/social/recommendations/${recommendationId}/reject`,
-        { method: 'POST' }
+      await apiClient.post(
+        `/social/recommendations/${encodeURIComponent(recommendationId)}/reject`,
+        {},
       );
-      if (!response.ok) throw new Error('Failed to reject recommendation');
-      
       setRecommendations((prev) =>
         prev.map((r) =>
           r.id === recommendationId ? { ...r, status: 'rejected' } : r
