@@ -57,18 +57,13 @@ function AdminDashboard() {
     try {
       setError(null);
       
-      const apiHealthCheck = await fetch("http://localhost:3000/api/health", {
-        method: "GET",
-      }).then(() => true).catch(() => false);
+      const apiHealthCheck = await apiClient.get("/health").then(() => true).catch(() => false);
 
       const authCheck = await apiClient.get("/auth/me").then(() => true).catch(() => false);
 
-      const databaseCheck = await fetch("http://localhost:3000/api/admin/health", {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${localStorage.getItem("auth") ? JSON.parse(localStorage.getItem("auth") || "{}").token : ""}`,
-        },
-      }).then(() => true).catch(() => false);
+      // The admin stats endpoint touches the database, so a successful call is
+      // a good proxy for database connectivity (and it's admin-guarded).
+      const databaseCheck = await apiClient.get("/admin/stats").then(() => true).catch(() => false);
 
       setSystemStatus({
         database: databaseCheck,

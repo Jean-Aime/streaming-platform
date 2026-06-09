@@ -1,22 +1,10 @@
 import { Injectable, BadRequestException, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { StreamingService } from '@/streaming/streaming.service';
-
-interface CreateMovieInput {
-  title: string;
-  description: string;
-  posterUrl: string;
-  bannerUrl: string;
-  trailerUrl?: string;
-  duration: number;
-  releaseDate: string;
-  director: string;
-  cast: string[];
-  language: string;
-  subtitles: string[];
-  genreIds: string[];
-  categoryIds: string[];
-}
+import { AdminCreateMovieDto } from './dto/create-movie.dto';
+import { AdminCreateAdDto } from './dto/create-ad.dto';
+import { AdminUpdateAdDto } from './dto/update-ad.dto';
 
 interface UpdateMovieInput {
   title?: string;
@@ -59,7 +47,7 @@ export class AdminService {
   /**
    * Create new movie
    */
-  async createMovie(userId: string, input: CreateMovieInput) {
+  async createMovie(userId: string, input: AdminCreateMovieDto) {
     await this.verifyAdmin(userId);
 
     try {
@@ -474,19 +462,7 @@ export class AdminService {
   /**
    * Create ad
    */
-  async createAd(
-    userId: string,
-    data: {
-      title: string;
-      description: string;
-      imageUrl: string;
-      videoUrl?: string;
-      targetUrl: string;
-      placement: string;
-      startDate: string;
-      endDate: string;
-    },
-  ) {
+  async createAd(userId: string, data: AdminCreateAdDto) {
     await this.verifyAdmin(userId);
 
     try {
@@ -515,7 +491,7 @@ export class AdminService {
   /**
    * Update ad
    */
-  async updateAd(userId: string, adId: string, data: any) {
+  async updateAd(userId: string, adId: string, data: AdminUpdateAdDto) {
     await this.verifyAdmin(userId);
 
     try {
@@ -527,9 +503,21 @@ export class AdminService {
         throw new NotFoundException('Ad not found');
       }
 
+      const updateData: Prisma.AdUpdateInput = {
+        title: data.title,
+        description: data.description,
+        imageUrl: data.imageUrl,
+        videoUrl: data.videoUrl,
+        targetUrl: data.targetUrl,
+        placement: data.placement,
+        status: data.status,
+        startDate: data.startDate ? new Date(data.startDate) : undefined,
+        endDate: data.endDate ? new Date(data.endDate) : undefined,
+      };
+
       const updated = await this.prisma.ad.update({
         where: { id: adId },
-        data,
+        data: updateData,
       });
 
       this.logger.log(`Ad updated: ${adId}`);

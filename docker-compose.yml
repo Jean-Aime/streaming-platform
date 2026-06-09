@@ -37,8 +37,10 @@ services:
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://postgres:password@postgres:5432/streaming_platform
-      JWT_SECRET: your-super-secret-key-min-32-chars-long
+      # Provide JWT_SECRET via your shell/.env; the default is for LOCAL DEV ONLY.
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-me-min-32-characters}
       REDIS_URL: redis://redis:6379
+      FRONTEND_URL: http://localhost:8080
       CORS_ORIGIN: http://localhost:8080
     ports:
       - "3000:3000"
@@ -57,7 +59,7 @@ services:
       dockerfile: Dockerfile
     container_name: streaming_platform_frontend
     environment:
-      VITE_API_URL: http://localhost:3000/api
+      VITE_API_URL: http://localhost:3000
     ports:
       - "8080:8080"
     depends_on:

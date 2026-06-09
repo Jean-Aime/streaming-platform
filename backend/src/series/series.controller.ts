@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  DefaultValuePipe,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { SeriesService } from './series.service';
 
@@ -9,13 +16,18 @@ export class SeriesController {
 
   @Get('trending')
   @ApiOperation({ summary: 'Get trending series' })
-  async getTrending(@Query('limit') limit = 10) {
+  async getTrending(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
     return this.seriesService.getTrending(limit);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all series' })
-  async findAll(@Query('skip') skip = 0, @Query('take') take = 20) {
+  async findAll(
+    @Query('skip', new DefaultValuePipe(0), ParseIntPipe) skip: number,
+    @Query('take', new DefaultValuePipe(20), ParseIntPipe) take: number,
+  ) {
     return this.seriesService.findAll(skip, take);
   }
 

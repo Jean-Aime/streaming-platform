@@ -21,6 +21,8 @@ import { AdminModule } from './admin/admin.module';
 import { RecommendationsModule } from './recommendations/recommendations.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { PaymentsModule } from './payments/payments.module';
+import { SocialModule } from './social/social.module';
+import { HealthModule } from './health/health.module';
 import { SecurityModule } from './common/security.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
@@ -49,6 +51,9 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     RecommendationsModule,
     ReviewsModule,
     PaymentsModule,
+    StreamingModule,
+    SocialModule,
+    HealthModule,
   ],
   providers: [
     {
