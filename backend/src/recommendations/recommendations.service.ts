@@ -202,7 +202,8 @@ export class RecommendationsService {
 
       const highRatedMovies = userRatings
         .filter((r) => r.rating >= 4)
-        .map((r) => r.movie);
+        .map((r) => r.movie)
+        .filter((m) => m !== null);
 
       const genreIds = new Set<string>();
       highRatedMovies.forEach((movie) => {
@@ -217,7 +218,7 @@ export class RecommendationsService {
         where: {
           status: 'PUBLISHED',
           genre: { some: { id: { in: Array.from(genreIds) } } },
-          id: { notIn: highRatedMovies.map((m) => m.id) },
+          id: { notIn: highRatedMovies.filter(m => m !== null).map((m) => m!.id) },
         },
         orderBy: { rating: 'desc' },
         take: limit,
@@ -245,7 +246,7 @@ export class RecommendationsService {
         return this.getTrendingMovies(limit);
       }
 
-      const watchedMovieIds = userWatchHistory.map((w) => w.movieId);
+      const watchedMovieIds = userWatchHistory.map((w) => w.movieId).filter((id): id is string => id !== null);
 
       const similarUsers = await this.prisma.watchHistory.findMany({
         where: {
@@ -269,7 +270,7 @@ export class RecommendationsService {
           watchHistory: {
             some: { userId: { in: similarUserIds } },
           },
-          id: { notIn: watchedMovieIds },
+          id: { notIn: watchedMovieIds.filter((id): id is string => id !== null) },
         },
         orderBy: { views: 'desc' },
         take: limit,

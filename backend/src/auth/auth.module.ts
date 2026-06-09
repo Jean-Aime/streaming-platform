@@ -14,9 +14,12 @@ import { PrismaModule } from '@/prisma/prisma.module';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') || 'default-secret-key',
+        secret: configService.get<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: '24h',
+          expiresIn: configService.get<string>('JWT_EXPIRATION') || '24h',
+          algorithm: 'HS256',
+          issuer: 'streaming-platform',
+          audience: 'streaming-platform-users',
         },
       }),
     }),

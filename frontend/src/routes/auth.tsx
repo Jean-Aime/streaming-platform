@@ -48,7 +48,8 @@ function AuthPage() {
       await login(email, password);
       navigate({ to: redirect || "/" });
     } catch (err) {
-      setLocalError(error || "Login failed");
+      // Error is already set in auth context
+      console.error('Login error:', err);
     }
   };
 
@@ -67,11 +68,17 @@ function AuthPage() {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setLocalError("Please enter a valid email address");
+      return;
+    }
+
     try {
       await signup(email, password, name);
       navigate({ to: redirect || "/" });
     } catch (err) {
-      setLocalError(error || "Signup failed");
+      // Error is already set in auth context
+      console.error('Signup error:', err);
     }
   };
 
@@ -209,9 +216,16 @@ function AuthPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="mt-2 w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {isLoading ? (mode === "signin" ? "Signing in..." : "Creating account...") : (mode === "signin" ? "Sign In" : "Create Account")}
+              {isLoading ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+                  {mode === "signin" ? "Signing in..." : "Creating account..."}
+                </>
+              ) : (
+                mode === "signin" ? "Sign In" : "Create Account"
+              )}
             </button>
           </form>
 

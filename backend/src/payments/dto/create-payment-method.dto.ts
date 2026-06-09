@@ -2,7 +2,7 @@ import { IsString, IsEnum, IsOptional, IsNumber } from 'class-validator';
 
 export class CreatePaymentMethodDto {
   @IsEnum(['card', 'paypal'])
-  type: string;
+  type!: string;
 
   @IsOptional()
   @IsString()

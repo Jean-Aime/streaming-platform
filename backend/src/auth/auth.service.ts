@@ -26,7 +26,7 @@ export class AuthService {
       throw new BadRequestException('Email or username already exists');
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     const user = await this.prisma.user.create({
       data: {
@@ -38,12 +38,18 @@ export class AuthService {
       },
     });
 
-    const token = this.jwtService.sign({
-      sub: user.id,
-      email: user.email,
-      username: user.username,
-      role: user.role,
-    });
+    const token = this.jwtService.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+      },
+      {
+        issuer: 'streaming-platform',
+        audience: 'streaming-platform-users',
+      },
+    );
 
     return {
       id: user.id,
@@ -73,12 +79,18 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const token = this.jwtService.sign({
-      sub: user.id,
-      email: user.email,
-      username: user.username,
-      role: user.role,
-    });
+    const token = this.jwtService.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+      },
+      {
+        issuer: 'streaming-platform',
+        audience: 'streaming-platform-users',
+      },
+    );
 
     return {
       id: user.id,
@@ -115,12 +127,18 @@ export class AuthService {
   async refreshToken(userId: string) {
     const user = await this.validateUser(userId);
 
-    const token = this.jwtService.sign({
-      sub: user.id,
-      email: user.email,
-      username: user.username,
-      role: user.role,
-    });
+    const token = this.jwtService.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+      },
+      {
+        issuer: 'streaming-platform',
+        audience: 'streaming-platform-users',
+      },
+    );
 
     return { token };
   }
@@ -162,7 +180,7 @@ export class AuthService {
       throw new BadRequestException('Invalid reset token');
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
     await this.prisma.user.update({
       where: { id: user.id },
       data: {

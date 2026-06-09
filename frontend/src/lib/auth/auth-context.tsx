@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export interface User {
   id: string;
   email: string;
@@ -40,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setTokenState(storedToken);
       } catch (e) {
         console.error('Failed to load auth from storage');
+        localStorage.removeItem('auth');
       }
     }
   }, []);
@@ -56,15 +59,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3000/api/auth/login', {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Login failed');
+        let errorMessage = 'Login failed';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch {
+          if (response.status === 401) {
+            errorMessage = 'Invalid email or password';
+          } else if (response.status >= 500) {
+            errorMessage = 'Server error. Please try again later.';
+          } else if (response.status === 404) {
+            errorMessage = 'Authentication service not available';
+          }
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
@@ -72,14 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: data.id,
         email: data.email,
         name: data.username || data.firstName || data.email,
-        role: data.role,
+        role: data.role || 'user',
         avatar: data.avatar,
         createdAt: data.createdAt || new Date().toISOString(),
       };
       setUserState(user);
-      setTokenState(data.token);
+      setTokenState(data.token || data.access_token);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Login failed';
+      const message = err instanceof Error ? err.message : 'Login failed. Please try again.';
       setError(message);
       throw err;
     } finally {
@@ -91,21 +106,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3000/api/auth/register', {
+      const [firstName, ...lastNameParts] = name.split(' ');
+      const lastName = lastNameParts.join(' ');
+      
+      const response = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           email, 
           password, 
-          username: name.split(' ')[0],
-          firstName: name.split(' ')[0],
-          lastName: name.split(' ')[1] || '',
+          username: firstName.toLowerCase(),
+          firstName: firstName,
+          lastName: lastName || '',
         }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Signup failed');
+        let errorMessage = 'Signup failed';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch {
+          if (response.status === 409) {
+            errorMessage = 'Email already exists';
+          } else if (response.status >= 500) {
+            errorMessage = 'Server error. Please try again later.';
+          } else if (response.status === 404) {
+            errorMessage = 'Registration service not available';
+          } else if (response.status === 400) {
+            errorMessage = 'Invalid input. Please check your details.';
+          }
+        }
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
@@ -113,14 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: data.id,
         email: data.email,
         name: data.username || data.firstName || data.email,
-        role: data.role,
+        role: data.role || 'user',
         avatar: data.avatar,
         createdAt: data.createdAt || new Date().toISOString(),
       };
       setUserState(user);
-      setTokenState(data.token);
+      setTokenState(data.token || data.access_token);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Signup failed';
+      const message = err instanceof Error ? err.message : 'Signup failed. Please try again.';
       setError(message);
       throw err;
     } finally {

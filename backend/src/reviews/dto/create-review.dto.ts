@@ -2,16 +2,16 @@ import { IsString, IsNumber, Min, Max } from 'class-validator';
 
 export class CreateReviewDto {
   @IsString()
-  movieId: string;
+  movieId!: string;
 
   @IsNumber()
   @Min(1)
   @Max(5)
-  rating: number;
+  rating!: number;
 
   @IsString()
-  title: string;
+  title!: string;
 
   @IsString()
-  content: string;
+  content!: string;
 }

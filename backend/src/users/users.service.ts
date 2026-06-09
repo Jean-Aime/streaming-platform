@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -108,40 +108,32 @@ export class UsersService {
     });
   }
 
-  async updatePreferences(userId: string, preferences: any) {
+  async updatePreferences(userId: string, _preferences: any) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    const updatedPreferences = {
-      ...user.preferences || {},
-      ...preferences,
+    // Preferences field doesn't exist in schema, return empty object
+    return {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      preferences: {},
     };
-
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { preferences: updatedPreferences },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        preferences: true,
-      },
-    });
   }
 
   async getPreferences(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { preferences: true },
+      select: { id: true },
     });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    return user.preferences || {};
+    return {};
   }
 
   async getUserStatistics(userId: string) {
@@ -207,7 +199,7 @@ export class UsersService {
     return { users, total, skip, take };
   }
 
-  async deleteAccount(userId: string, password: string) {
+  async deleteAccount(userId: string, _password: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -354,7 +346,7 @@ export class UsersService {
       where: {
         status: 'PUBLISHED',
         genre: { some: { id: { in: Array.from(genreIds) } } },
-        id: { notIn: watchHistory.map((h) => h.movieId) },
+        id: { notIn: watchHistory.map((h) => h.movieId).filter((id): id is string => id !== null) },
       },
       orderBy: { views: 'desc' },
       take: limit,

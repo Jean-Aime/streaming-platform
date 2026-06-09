@@ -1,4 +1,8 @@
-const API_BASE_URL = process.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL 
+  ? `${import.meta.env.VITE_API_URL}`
+  : 'http://localhost:3000';
+
+const API_URL = `${API_BASE_URL}/api`;
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -17,7 +21,7 @@ class ApiClient {
   private baseUrl: string;
   private token: string | null = null;
 
-  constructor(baseUrl: string = API_BASE_URL) {
+  constructor(baseUrl: string = API_URL) {
     this.baseUrl = baseUrl;
     this.loadToken();
   }
@@ -38,7 +42,13 @@ class ApiClient {
     this.token = token;
     if (token) {
       localStorage.setItem('auth', JSON.stringify({ token }));
+    } else {
+      localStorage.removeItem('auth');
     }
+  }
+
+  getToken(): string | null {
+    return this.token;
   }
 
   private getHeaders(): HeadersInit {
@@ -74,10 +84,7 @@ class ApiClient {
     try {
       return await response.json();
     } catch (e) {
-      throw {
-        status: 500,
-        message: 'Failed to parse response',
-      };
+      return {} as T;
     }
   }
 
@@ -127,38 +134,138 @@ class ApiClient {
 
 export const apiClient = new ApiClient();
 
-// Movie API
-export const movieApi = {
-  getAll: () => apiClient.get('/movies'),
-  getById: (id: string) => apiClient.get(`/movies/${id}`),
-  search: (query: string) => apiClient.get(`/movies/search?q=${query}`),
-  getByGenre: (genre: string) => apiClient.get(`/movies/genre/${genre}`),
+// Auth API
+export const authApi = {
+  login: (email: string, password: string) => 
+    apiClient.post<{ token: string; id: string; email: string; username: string; role: string }>('/auth/login', { email, password }),
+  register: (data: { email: string; username: string; password: string; firstName?: string; lastName?: string }) => 
+    apiClient.post<{ token: string; id: string; email: string; username: string }>('/auth/register', data),
+  me: () => 
+    apiClient.get<{ id: string; email: string; username: string; firstName?: string; lastName?: string; role: string }>('/auth/me'),
+  refresh: () => 
+    apiClient.post<{ token: string }>('/auth/refresh'),
 };
 
-// User API
-export const userApi = {
-  getProfile: () => apiClient.get('/users/profile'),
-  updateProfile: (data: unknown) => apiClient.put('/users/profile', data),
-  getWatchlist: () => apiClient.get('/users/watchlist'),
-  addToWatchlist: (movieId: string) => apiClient.post('/users/watchlist', { movieId }),
-  removeFromWatchlist: (movieId: string) => apiClient.delete(`/users/watchlist/${movieId}`),
+// Movie API
+export const movieApi = {
+  getAll: (skip = 0, take = 20) => 
+    apiClient.get<{ movies: any[]; total: number; skip: number; take: number }>(`/movies?skip=${skip}&take=${take}`),
+  getById: (id: string) => 
+    apiClient.get(`/movies/${id}`),
+  getTrending: (limit = 10) => 
+    apiClient.get(`/movies/trending?limit=${limit}`),
+  getNewReleases: (limit = 10) => 
+    apiClient.get(`/movies/new-releases?limit=${limit}`),
+  search: (query: string, skip = 0, take = 20) => 
+    apiClient.get(`/movies/search?q=${query}&skip=${skip}&take=${take}`),
+  getByGenre: (genreId: string, skip = 0, take = 20) => 
+    apiClient.get(`/movies/genre/${genreId}?skip=${skip}&take=${take}`),
+};
+
+// Series API
+export const seriesApi = {
+  getAll: (skip = 0, take = 20) => 
+    apiClient.get(`/series?skip=${skip}&take=${take}`),
+  getById: (id: string) => 
+    apiClient.get(`/series/${id}`),
+  getTrending: (limit = 10) => 
+    apiClient.get(`/series/trending?limit=${limit}`),
+};
+
+// Genre API
+export const genreApi = {
+  getAll: () => 
+    apiClient.get('/genres'),
+  getById: (id: string) => 
+    apiClient.get(`/genres/${id}`),
+};
+
+// Watchlist API
+export const watchlistApi = {
+  getAll: (skip = 0, take = 20) => 
+    apiClient.get(`/watchlist?skip=${skip}&take=${take}`),
+  add: (movieId: string) => 
+    apiClient.post('/watchlist', { movieId }),
+  remove: (movieId: string) => 
+    apiClient.delete(`/watchlist/${movieId}`),
+  check: (movieId: string) => 
+    apiClient.get(`/watchlist/check/${movieId}`),
+};
+
+// Watch History API
+export const watchHistoryApi = {
+  getAll: (skip = 0, take = 20) => 
+    apiClient.get(`/watch-history?skip=${skip}&take=${take}`),
+  add: (data: { movieId: string; progress: number; duration: number }) => 
+    apiClient.post('/watch-history', data),
+  getContinueWatching: (limit = 10) => 
+    apiClient.get(`/watch-history/continue-watching?limit=${limit}`),
+};
+
+// Rating API
+export const ratingApi = {
+  rate: (movieId: string, rating: number) => 
+    apiClient.post('/ratings', { movieId, rating }),
+  getMovieRatings: (movieId: string) => 
+    apiClient.get(`/ratings/movie/${movieId}`),
+  getUserRating: (movieId: string) => 
+    apiClient.get(`/ratings/user/${movieId}`),
+};
+
+// Comment API
+export const commentApi = {
+  getByMovie: (movieId: string) => 
+    apiClient.get(`/comments/movie/${movieId}`),
+  create: (data: { movieId: string; content: string }) => 
+    apiClient.post('/comments', data),
+  delete: (id: string) => 
+    apiClient.delete(`/comments/${id}`),
 };
 
 // Review API
 export const reviewApi = {
-  getByMovie: (movieId: string) => apiClient.get(`/reviews/movie/${movieId}`),
-  create: (data: unknown) => apiClient.post('/reviews', data),
-  update: (id: string, data: unknown) => apiClient.put(`/reviews/${id}`, data),
-  delete: (id: string) => apiClient.delete(`/reviews/${id}`),
-  markHelpful: (id: string) => apiClient.post(`/reviews/${id}/helpful`),
+  getByMovie: (movieId: string) => 
+    apiClient.get(`/reviews/movie/${movieId}`),
+  create: (data: { movieId: string; rating: number; title: string; content: string }) => 
+    apiClient.post('/reviews', data),
+  update: (id: string, data: { rating?: number; title?: string; content?: string }) => 
+    apiClient.put(`/reviews/${id}`, data),
+  delete: (id: string) => 
+    apiClient.delete(`/reviews/${id}`),
+  markHelpful: (id: string) => 
+    apiClient.post(`/reviews/${id}/helpful`, {}),
+};
+
+// Notification API
+export const notificationApi = {
+  getAll: (skip = 0, take = 20) => 
+    apiClient.get(`/notifications?skip=${skip}&take=${take}`),
+  getUnreadCount: () => 
+    apiClient.get('/notifications/unread-count'),
+  markAsRead: (id: string) => 
+    apiClient.put(`/notifications/${id}/read`, {}),
+  markAllAsRead: () => 
+    apiClient.post('/notifications/mark-all-read', {}),
 };
 
 // Admin API
 export const adminApi = {
-  getStats: () => apiClient.get('/admin/stats'),
-  getUsers: () => apiClient.get('/admin/users'),
-  getMovies: () => apiClient.get('/admin/movies'),
-  createMovie: (data: unknown) => apiClient.post('/admin/movies', data),
-  updateMovie: (id: string, data: unknown) => apiClient.put(`/admin/movies/${id}`, data),
-  deleteMovie: (id: string) => apiClient.delete(`/admin/movies/${id}`),
+  getStats: () => 
+    apiClient.get('/admin/stats'),
+  getDashboard: () => 
+    apiClient.get('/admin/dashboard'),
+  getUsers: (skip = 0, take = 20) => 
+    apiClient.get(`/admin/users?skip=${skip}&take=${take}`),
+  getMovies: (skip = 0, take = 20) => 
+    apiClient.get(`/admin/movies?skip=${skip}&take=${take}`),
+  createMovie: (data: any) => 
+    apiClient.post('/admin/movies', data),
+  updateMovie: (id: string, data: any) => 
+    apiClient.put(`/admin/movies/${id}`, data),
+  deleteMovie: (id: string) => 
+    apiClient.delete(`/admin/movies/${id}`),
+  banUser: (id: string) => 
+    apiClient.post(`/admin/users/${id}/ban`, {}),
+  unbanUser: (id: string) => 
+    apiClient.post(`/admin/users/${id}/unban`, {}),
 };

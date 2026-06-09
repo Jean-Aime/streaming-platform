@@ -18,14 +18,24 @@ model User {
   role      UserRole   @default(USER)
   isActive  Boolean    @default(true)
   emailVerified Boolean @default(false)
+  
+  resetToken          String?
+  resetTokenExpiry    DateTime?
+  failedLoginAttempts Int       @default(0)
+  lockoutExpiry       DateTime?
+  
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  watchHistory  WatchHistory[]
-  watchlist     Watchlist[]
-  ratings       Rating[]
-  comments      Comment[]
-  notifications Notification[]
+  watchHistory   WatchHistory[]
+  watchlist      Watchlist[]
+  ratings        Rating[]
+  comments       Comment[]
+  reviews        Review[]
+  notifications  Notification[]
+  subscription   Subscription?
+  paymentMethods PaymentMethod[]
+  invoices       Invoice[]
 
   @@map("users")
 }
@@ -65,6 +75,7 @@ model Movie {
   watchlist     Watchlist[]
   ratings       Rating[]
   comments      Comment[]
+  reviews       Review[]
   ads           Ad[]
 
   @@map("movies")
@@ -314,4 +325,88 @@ model Analytics {
   updatedAt DateTime @updatedAt
 
   @@map("analytics")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  rating    Int
+  title     String
+  content   String   @db.Text
+  helpful   Int      @default(0)
+  unhelpful Int      @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, movieId])
+  @@index([movieId])
+  @@index([userId])
+  @@index([rating])
+  @@map("reviews")
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  plan      String
+  status    String
+  startDate DateTime
+  endDate   DateTime
+  autoRenew Boolean  @default(true)
+  price     Float
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model PaymentMethod {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        String
+  last4       String?
+  expiryMonth Int?
+  expiryYear  Int?
+  isDefault   Boolean   @default(false)
+  holderName  String?
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  invoices    Invoice[]
+
+  @@index([userId])
+  @@map("payment_methods")
+}
+
+model Invoice {
+  id              String         @id @default(cuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  amount          Float
+  status          String
+  description     String
+  paymentMethodId String?
+  paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id], onDelete: SetNull)
+  
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("invoices")
 }

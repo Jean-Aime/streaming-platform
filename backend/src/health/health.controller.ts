@@ -13,6 +13,21 @@ export class HealthController {
     return this.healthService.checkHealth();
   }
 
+  @Get('health/ready')
+  @ApiOperation({ summary: 'Readiness probe' })
+  async checkReadiness() {
+    return this.healthService.checkReadiness();
+  }
+
+  @Get('health/live')
+  @ApiOperation({ summary: 'Liveness probe' })
+  async checkLiveness() {
+    return {
+      status: 'alive',
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   @Get('admin/health')
   @ApiOperation({ summary: 'Check database health' })
   async checkDatabaseHealth() {

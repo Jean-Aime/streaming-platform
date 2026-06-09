@@ -127,7 +127,7 @@ export class ReviewsService {
     return this.prisma.review.delete({ where: { id } });
   }
 
-  async markHelpful(id: string, userId: string) {
+  async markHelpful(id: string, _userId: string) {
     const review = await this.prisma.review.findUnique({ where: { id } });
 
     if (!review) {
@@ -140,7 +140,7 @@ export class ReviewsService {
     });
   }
 
-  async markUnhelpful(id: string, userId: string) {
+  async markUnhelpful(id: string, _userId: string) {
     const review = await this.prisma.review.findUnique({ where: { id } });
 
     if (!review) {
