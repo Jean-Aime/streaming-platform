@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, Share2, ThumbsUp, ChevronLeft, Play } from "lucide-react";
 import { useState } from "react";
-import { allItems, movieData } from "@/lib/movie-data";
+import { useWatchItem } from "@/lib/api/adapt";
 import { ContentRow } from "@/components/ContentRow";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 import { getMovieTranslation } from "@/lib/i18n/movie-translations";
 
-const SAMPLE_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+const SAMPLE_VIDEO =
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
 export const Route = createFileRoute("/watch/$id")({
   head: ({ params }) => ({
@@ -24,22 +25,32 @@ function WatchPage() {
   const { t, language } = useI18n();
   const { id } = Route.useParams();
   const title = decodeURIComponent(id);
-  const item = allItems.find((m) => m.title === title) ?? allItems[0];
-  const isSeries = !!item.badge?.text.match(/^S\d/i);
-  const related = allItems.filter((m) => m.title !== item.title).slice(0, 10);
+  const { item, related, loading } = useWatchItem(title);
+  const [activeEp, setActiveEp] = useState(0);
+
+  if (!item) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">{loading ? "Loading…" : "Title not found."}</p>
+      </div>
+    );
+  }
+
+  const isSeries = item.badge?.variant === "teal" || !!item.badge?.text.match(/^S\d/i);
 
   // Get translated movie title and description
-  const movieTranslation = item.translationId ? getMovieTranslation(item.translationId, language) : null;
+  const movieTranslation = item.translationId
+    ? getMovieTranslation(item.translationId, language)
+    : null;
   const displayTitle = movieTranslation?.title || item.title;
   const displaySubtitle = movieTranslation?.subtitle || item.subtitle;
   const displayDescription = movieTranslation?.description || item.title;
 
   const episodes = Array.from({ length: isSeries ? 8 : 1 }).map((_, i) => ({
     n: i + 1,
-    title: isSeries ? `${t('common.episode')} ${i + 1}` : displayTitle,
+    title: isSeries ? `${t("common.episode")} ${i + 1}` : displayTitle,
     duration: ["42 min", "38 min", "45 min", "40 min"][i % 4],
   }));
-  const [activeEp, setActiveEp] = useState(0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -102,7 +113,7 @@ function WatchPage() {
                           "flex w-full items-center gap-4 rounded-xl p-3 text-left ring-1 transition-colors",
                           idx === activeEp
                             ? "bg-primary/10 ring-primary/40"
-                            : "bg-surface ring-border hover:bg-accent/40"
+                            : "bg-surface ring-border hover:bg-accent/40",
                         )}
                       >
                         <div className="relative h-20 w-32 flex-shrink-0 overflow-hidden rounded-lg">
@@ -134,7 +145,10 @@ function WatchPage() {
               ["Rating", "9.1 / 10"],
               ["Languages", "EN, FR, KIN"],
             ].map(([k, v]) => (
-              <div key={k} className="flex justify-between border-b border-border pb-2 text-sm capitalize">
+              <div
+                key={k}
+                className="flex justify-between border-b border-border pb-2 text-sm capitalize"
+              >
                 <span className="text-muted-foreground">{k}</span>
                 <span className="font-semibold text-foreground">{v}</span>
               </div>
@@ -144,7 +158,6 @@ function WatchPage() {
 
         <div className="mx-auto mt-12 max-w-7xl">
           <ContentRow title="More Like This" items={related} />
-          <ContentRow title="Continue Browsing" items={movieData.popular} />
         </div>
       </div>
     </div>

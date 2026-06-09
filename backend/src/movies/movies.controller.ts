@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  DefaultValuePipe,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { MoviesService } from './movies.service';
@@ -15,13 +27,17 @@ export class MoviesController {
 
   @Get('trending')
   @ApiOperation({ summary: 'Get trending movies' })
-  async getTrending(@Query('limit') limit = 10) {
+  async getTrending(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
     return this.moviesService.getTrending(limit);
   }
 
   @Get('new-releases')
   @ApiOperation({ summary: 'Get new releases' })
-  async getNewReleases(@Query('limit') limit = 10) {
+  async getNewReleases(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
     return this.moviesService.getNewReleases(limit);
   }
 
@@ -29,8 +45,8 @@ export class MoviesController {
   @ApiOperation({ summary: 'Search movies' })
   async search(
     @Query('q') query: string,
-    @Query('skip') skip = 0,
-    @Query('take') take = 20,
+    @Query('skip', new DefaultValuePipe(0), ParseIntPipe) skip: number,
+    @Query('take', new DefaultValuePipe(20), ParseIntPipe) take: number,
   ) {
     return this.moviesService.searchMovies(query, skip, take);
   }
@@ -39,15 +55,18 @@ export class MoviesController {
   @ApiOperation({ summary: 'Get movies by genre' })
   async getByGenre(
     @Param('genreId') genreId: string,
-    @Query('skip') skip = 0,
-    @Query('take') take = 20,
+    @Query('skip', new DefaultValuePipe(0), ParseIntPipe) skip: number,
+    @Query('take', new DefaultValuePipe(20), ParseIntPipe) take: number,
   ) {
     return this.moviesService.getByGenre(genreId, skip, take);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all movies (paginated)' })
-  async findAll(@Query('skip') skip = 0, @Query('take') take = 20) {
+  async findAll(
+    @Query('skip', new DefaultValuePipe(0), ParseIntPipe) skip: number,
+    @Query('take', new DefaultValuePipe(20), ParseIntPipe) take: number,
+  ) {
     return this.moviesService.findAll(skip, take);
   }
 

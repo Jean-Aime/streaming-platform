@@ -3,10 +3,21 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { ContentRow } from "@/components/ContentRow";
 import { MovieCard } from "@/components/MovieCard";
-import { allItems, genreLabels, movieData, type Genre } from "@/lib/movie-data";
+import { genreLabels, type Genre } from "@/lib/movie-data";
+import { useMoviesCatalog } from "@/lib/api/adapt";
 import { useI18n } from "@/lib/i18n/context";
 
-const genreEnum = z.enum(["all", "action", "drama", "horror", "romance", "comedy", "scifi", "originals", "documentary"]);
+const genreEnum = z.enum([
+  "all",
+  "action",
+  "drama",
+  "horror",
+  "romance",
+  "comedy",
+  "scifi",
+  "originals",
+  "documentary",
+]);
 
 const searchSchema = z.object({
   genre: fallback(genreEnum, "all").default("all"),
@@ -17,7 +28,11 @@ export const Route = createFileRoute("/movies")({
   head: () => ({
     meta: [
       { title: "Movies — Reba" },
-      { name: "description", content: "Browse the full Reba movie catalog: trending, new releases, and timeless classics." },
+      {
+        name: "description",
+        content:
+          "Browse the full Reba movie catalog: trending, new releases, and timeless classics.",
+      },
       { property: "og:title", content: "Movies — Reba" },
       { property: "og:description", content: "Browse the full Reba movie catalog." },
     ],
@@ -33,18 +48,21 @@ const filterChips: { key: "all" | Genre; label: string }[] = [
 function MoviesPage() {
   const { t } = useI18n();
   const { genre } = Route.useSearch();
+  const { trending, newReleases, popular, all, loading } = useMoviesCatalog();
 
   const matches = (g: Genre) => genre === "all" || genre === g;
   const filterRow = <T extends { genre: Genre }>(arr: T[]) => arr.filter((m) => matches(m.genre));
 
-  const filtered = filterRow(allItems);
+  const filtered = filterRow(all);
 
   return (
     <div className="min-h-screen bg-background px-6 pb-12 pt-10 md:px-12">
       <header className="mb-8">
-        <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">{t('nav.movies')}</p>
+        <p className="text-xs font-medium uppercase tracking-[0.3em] text-primary">
+          {t("nav.movies")}
+        </p>
         <h1 className="mt-2 text-4xl font-black text-foreground md:text-5xl">
-          {genre === "all" ? t('nav.movies') : `${genreLabels[genre as Genre]} Picks`}
+          {genre === "all" ? t("nav.movies") : `${genreLabels[genre as Genre]} Picks`}
         </h1>
         <p className="mt-3 max-w-xl text-sm text-muted-foreground">
           Explore blockbusters, indie gems, and exclusive releases curated for you.
@@ -74,17 +92,20 @@ function MoviesPage() {
 
       {genre === "all" ? (
         <>
-          <ContentRow title="Trending Now" items={movieData.trending} />
-          <ContentRow title="New Releases" items={movieData.newReleases} />
-          <ContentRow title="Popular" items={movieData.popular} />
+          <ContentRow title="Trending Now" items={trending} />
+          <ContentRow title="New Releases" items={newReleases} />
+          <ContentRow title="Popular" items={popular} />
         </>
       ) : (
         <>
-          {filterRow(movieData.trending).length > 0 && (
-            <ContentRow title={`Trending ${genreLabels[genre as Genre]}`} items={filterRow(movieData.trending)} />
+          {filterRow(trending).length > 0 && (
+            <ContentRow
+              title={`Trending ${genreLabels[genre as Genre]}`}
+              items={filterRow(trending)}
+            />
           )}
-          {filterRow(movieData.newReleases).length > 0 && (
-            <ContentRow title="New Releases" items={filterRow(movieData.newReleases)} />
+          {filterRow(newReleases).length > 0 && (
+            <ContentRow title="New Releases" items={filterRow(newReleases)} />
           )}
         </>
       )}
@@ -93,10 +114,18 @@ function MoviesPage() {
         {filtered.length} {genre === "all" ? "Total" : genreLabels[genre as Genre]} Titles
       </h2>
 
-      {filtered.length === 0 ? (
+      {loading && filtered.length === 0 ? (
+        <div className="rounded-2xl bg-surface p-12 text-center ring-1 ring-border">
+          <p className="text-sm text-muted-foreground">Loading titles…</p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-surface p-12 text-center ring-1 ring-border">
           <p className="text-sm text-muted-foreground">No titles match this genre yet.</p>
-          <Link to="/movies" search={{ genre: "all" }} className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/movies"
+            search={{ genre: "all" }}
+            className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+          >
             Clear filter
           </Link>
         </div>
