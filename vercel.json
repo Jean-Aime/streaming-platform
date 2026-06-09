@@ -3,8 +3,7 @@
   "devCommand": "cd frontend && npm run dev",
   "installCommand": "npm install",
   "framework": "vite",
-  "outputDirectory": "frontend/dist",
-  "rootDirectory": ".",
+  "outputDirectory": "frontend/dist/client",
   "env": {
     "NODE_ENV": "production"
   },
