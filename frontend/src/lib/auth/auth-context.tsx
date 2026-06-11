@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { apiClient } from '../api/client';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -17,45 +18,68 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string, name: string) => Promise<void>;
+  /** Returns the logged-in user so caller can decide where to navigate */
+  login: (email: string, password: string) => Promise<User>;
+  signup: (email: string, password: string, name: string) => Promise<User>;
   logout: () => void;
-  setUser: (user: User | null) => void;
-  setToken: (token: string | null) => void;
   clearError: () => void;
+}
+
+const AUTH_STORAGE_KEY = 'auth_session';
+
+// SSR-safe localStorage helpers
+const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+
+function saveSession(user: User, token: string) {
+  if (!isBrowser) return;
+  const session = { user, token, savedAt: Date.now() };
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
+  apiClient.setToken(token);
+}
+
+function clearSession() {
+  if (!isBrowser) return;
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+  apiClient.setToken(null);
+}
+
+function loadSession(): { user: User; token: string } | null {
+  if (!isBrowser) return null;
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const { user, token, savedAt } = JSON.parse(raw);
+    if (!user || !token) return null;
+    if (Date.now() - savedAt > 23 * 60 * 60 * 1000) {
+      clearSession();
+      return null;
+    }
+    return { user, token };
+  } catch {
+    clearSession();
+    return null;
+  }
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUserState] = useState<User | null>(null);
-  const [token, setTokenState] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Bootstrap from storage on mount
   useEffect(() => {
-    const stored = localStorage.getItem('auth');
-    if (stored) {
-      try {
-        const { user: storedUser, token: storedToken } = JSON.parse(stored);
-        setUserState(storedUser);
-        setTokenState(storedToken);
-      } catch (e) {
-        console.error('Failed to load auth from storage');
-        localStorage.removeItem('auth');
-      }
+    const session = loadSession();
+    if (session) {
+      setUser(session.user);
+      setToken(session.token);
+      apiClient.setToken(session.token);
     }
   }, []);
 
-  useEffect(() => {
-    if (user && token) {
-      localStorage.setItem('auth', JSON.stringify({ user, token }));
-    } else {
-      localStorage.removeItem('auth');
-    }
-  }, [user, token]);
-
-  const login = async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string): Promise<User> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -66,139 +90,127 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (!response.ok) {
-        let errorMessage = 'Login failed';
+        let msg = 'Login failed';
         try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorData.error || errorMessage;
+          const err = await response.json();
+          msg = err.message || err.error || msg;
         } catch {
-          if (response.status === 401) {
-            errorMessage = 'Invalid email or password';
-          } else if (response.status >= 500) {
-            errorMessage = 'Server error. Please try again later.';
-          } else if (response.status === 404) {
-            errorMessage = 'Authentication service not available';
-          }
+          if (response.status === 401) msg = 'Invalid email or password';
+          else if (response.status === 404) msg = 'Authentication service unavailable';
+          else if (response.status >= 500) msg = 'Server error. Please try again later.';
         }
-        throw new Error(errorMessage);
+        throw new Error(msg);
       }
 
       const data = await response.json();
-      const user = {
+      const accessToken: string = data.token || data.access_token;
+      const newUser: User = {
         id: data.id,
         email: data.email,
         name: data.username || data.firstName || data.email,
-        role: data.role || 'user',
+        role: (data.role?.toLowerCase() === 'admin' ? 'admin' : 'user') as 'user' | 'admin',
         avatar: data.avatar,
         createdAt: data.createdAt || new Date().toISOString(),
       };
-      setUserState(user);
-      setTokenState(data.token || data.access_token);
+
+      setUser(newUser);
+      setToken(accessToken);
+      saveSession(newUser, accessToken);
+      return newUser; // ← caller uses role to decide where to navigate
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Login failed. Please try again.';
-      setError(message);
+      const msg = err instanceof Error ? err.message : 'Login failed. Please try again.';
+      setError(msg);
       throw err;
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const signup = async (email: string, password: string, name: string) => {
+  const signup = useCallback(async (email: string, password: string, name: string): Promise<User> => {
     setIsLoading(true);
     setError(null);
     try {
-      const [firstName, ...lastNameParts] = name.split(' ');
-      const lastName = lastNameParts.join(' ');
-      
+      const [firstName, ...rest] = name.trim().split(' ');
+      const lastName = rest.join(' ');
+
       const response = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          email, 
-          password, 
-          username: firstName.toLowerCase(),
-          firstName: firstName,
-          lastName: lastName || '',
+        body: JSON.stringify({
+          email,
+          password,
+          username: firstName.toLowerCase() + Date.now().toString().slice(-4),
+          firstName,
+          lastName: lastName || undefined,
         }),
       });
 
       if (!response.ok) {
-        let errorMessage = 'Signup failed';
+        let msg = 'Signup failed';
         try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorData.error || errorMessage;
+          const err = await response.json();
+          msg = err.message || err.error || msg;
         } catch {
-          if (response.status === 409) {
-            errorMessage = 'Email already exists';
-          } else if (response.status >= 500) {
-            errorMessage = 'Server error. Please try again later.';
-          } else if (response.status === 404) {
-            errorMessage = 'Registration service not available';
-          } else if (response.status === 400) {
-            errorMessage = 'Invalid input. Please check your details.';
-          }
+          if (response.status === 409 || response.status === 400) msg = 'Email or username already exists';
+          else if (response.status >= 500) msg = 'Server error. Please try again later.';
         }
-        throw new Error(errorMessage);
+        throw new Error(msg);
       }
 
       const data = await response.json();
-      const user = {
+      const accessToken: string = data.token || data.access_token;
+      const newUser: User = {
         id: data.id,
         email: data.email,
         name: data.username || data.firstName || data.email,
-        role: data.role || 'user',
+        role: 'user',
         avatar: data.avatar,
         createdAt: data.createdAt || new Date().toISOString(),
       };
-      setUserState(user);
-      setTokenState(data.token || data.access_token);
+
+      setUser(newUser);
+      setToken(accessToken);
+      saveSession(newUser, accessToken);
+      return newUser; // ← caller uses this to navigate
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Signup failed. Please try again.';
-      setError(message);
+      const msg = err instanceof Error ? err.message : 'Signup failed. Please try again.';
+      setError(msg);
       throw err;
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const logout = () => {
-    setUserState(null);
-    setTokenState(null);
+  const logout = useCallback(() => {
+    setUser(null);
+    setToken(null);
     setError(null);
-  };
+    clearSession();
+  }, []);
 
-  const setUser = (newUser: User | null) => {
-    setUserState(newUser);
-  };
+  const clearError = useCallback(() => setError(null), []);
 
-  const setToken = (newToken: string | null) => {
-    setTokenState(newToken);
-  };
-
-  const clearError = () => {
-    setError(null);
-  };
-
-  const value: AuthContextType = {
-    user,
-    token,
-    isAuthenticated: !!user,
-    isLoading,
-    error,
-    login,
-    signup,
-    logout,
-    setUser,
-    setToken,
-    clearError,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: !!user && !!token,
+        isLoading,
+        error,
+        login,
+        signup,
+        logout,
+        clearError,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
-  return context;
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
 }

@@ -14,10 +14,10 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Get user notifications' })
   async getUserNotifications(
     @Request() req: any,
-    @Query('skip') skip = 0,
-    @Query('take') take = 20,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
   ) {
-    return this.notificationsService.getUserNotifications(req.user.sub, skip, take);
+    return this.notificationsService.getUserNotifications(req.user.sub, Number(skip) || 0, Number(take) || 20);
   }
 
   @Get('unread-count')

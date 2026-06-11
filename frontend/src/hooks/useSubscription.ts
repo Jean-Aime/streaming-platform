@@ -1,41 +1,18 @@
-import { usePayment, PLANS } from '@/lib/payment/payment-context';
-
+/**
+ * useSubscription
+ *
+ * Payments are not yet enabled on this platform — everything is FREE.
+ * This hook is a stub that always returns the "free" plan.
+ * When payments are added in the future, replace the body with real API calls.
+ */
 export function useSubscription() {
-  const { subscription, subscribe, cancelSubscription } = usePayment();
-
-  const currentPlan = subscription?.plan || 'free';
-  const planDetails = PLANS[currentPlan as keyof typeof PLANS];
-  const isActive = subscription?.status === 'active';
-  const canUpgrade = currentPlan !== 'ultimate';
-  const canDowngrade = currentPlan !== 'free';
-
-  const upgradePlan = async (newPlan: string, paymentMethodId: string) => {
-    if (newPlan === currentPlan) {
-      throw new Error('Already on this plan');
-    }
-    await subscribe(newPlan as any, paymentMethodId);
-  };
-
-  const downgradePlan = async (newPlan: string, paymentMethodId: string) => {
-    if (newPlan === currentPlan) {
-      throw new Error('Already on this plan');
-    }
-    await subscribe(newPlan as any, paymentMethodId);
-  };
-
-  const cancel = async () => {
-    await cancelSubscription();
-  };
-
   return {
-    currentPlan,
-    planDetails,
-    isActive,
-    canUpgrade,
-    canDowngrade,
-    subscription,
-    upgradePlan,
-    downgradePlan,
-    cancel,
+    currentPlan: 'free' as const,
+    isActive: true,
+    isFree: true,
+    canWatch: true,        // all content is free
+    canDownload: false,    // reserved for future paid tier
+    canWatchHD: true,      // free tier gets HD
+    subscription: null,
   };
 }

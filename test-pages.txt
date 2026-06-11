@@ -1,0 +1,42 @@
+﻿
+=== /movies ===
+  FOUND: Movies
+  FOUND: Action
+  FOUND: Drama
+  FOUND: Horror
+  FOUND: Romance
+  FOUND: Comedy
+  FOUND: Sci-Fi
+  FOUND: Trending Now
+  FOUND: New Releases
+
+=== /watchlist ===
+  FOUND: My Watchlist
+  FOUND: titles saved
+
+=== /watch/XO%2C%20Kitty ===
+  FOUND: Watch
+  FOUND: Episodes
+  FOUND: Details
+  FOUND: More Like This
+
+=== /genres ===
+  FOUND: Explore Genres
+  FOUND: Action
+  FOUND: Drama
+  FOUND: Horror
+  FOUND: Romance
+  FOUND: Comedy
+  FOUND: Sci-Fi
+  FOUND: Originals
+  FOUND: Documentary
+
+=== /series ===
+  FOUND: Series
+  FOUND: Continue Watching
+  FOUND: New Episodes This Week
+  FOUND: Trending Series
+
+=== /search ===
+  FOUND: Search
+  MISSING: No matches

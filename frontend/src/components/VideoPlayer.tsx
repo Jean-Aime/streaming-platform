@@ -6,6 +6,8 @@ interface VideoPlayerProps {
   src: string;
   poster?: string;
   title?: string;
+  /** Called with percent progress (0-100) when user pauses or every 30s */
+  onProgress?: (progress: number) => void;
 }
 
 function fmt(secs: number) {
@@ -15,9 +17,10 @@ function fmt(secs: number) {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-export function VideoPlayer({ src, poster, title }: VideoPlayerProps) {
+export function VideoPlayer({ src, poster, title, onProgress }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(1);
@@ -30,8 +33,20 @@ export function VideoPlayer({ src, poster, title }: VideoPlayerProps) {
     if (!v) return;
     const onTime = () => setCurrent(v.currentTime);
     const onMeta = () => setDuration(v.duration);
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
+    const onPlay = () => {
+      setPlaying(true);
+      // Report progress every 30s while playing
+      progressTimerRef.current = setInterval(() => {
+        if (v.duration) {
+          onProgress?.(Math.round((v.currentTime / v.duration) * 100));
+        }
+      }, 30000);
+    };
+    const onPause = () => {
+      setPlaying(false);
+      if (progressTimerRef.current) clearInterval(progressTimerRef.current);
+      if (v.duration) onProgress?.(Math.round((v.currentTime / v.duration) * 100));
+    };
     v.addEventListener("timeupdate", onTime);
     v.addEventListener("loadedmetadata", onMeta);
     v.addEventListener("play", onPlay);
@@ -41,8 +56,9 @@ export function VideoPlayer({ src, poster, title }: VideoPlayerProps) {
       v.removeEventListener("loadedmetadata", onMeta);
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
+      if (progressTimerRef.current) clearInterval(progressTimerRef.current);
     };
-  }, []);
+  }, [onProgress]);
 
   const toggle = () => {
     const v = videoRef.current;

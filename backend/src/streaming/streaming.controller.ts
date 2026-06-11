@@ -131,12 +131,14 @@ export class StreamingController {
       token: string;
       movieId: string;
       userId: string;
+      expiresAt: number;
     },
   ) {
     const isValid = await this.streamingService.verifyPlaybackToken(
       body.token,
       body.movieId,
       body.userId,
+      body.expiresAt,
     );
 
     return { isValid };

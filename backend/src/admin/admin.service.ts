@@ -57,6 +57,27 @@ export class AdminService {
   }
 
   /**
+   * Get all movies for admin panel
+   */
+  async getAllMoviesForAdmin(skip = 0, take = 20) {
+    try {
+      const [movies, total] = await Promise.all([
+        this.prisma.movie.findMany({
+          skip: Number(skip),
+          take: Number(take),
+          include: { genre: { select: { id: true, name: true } } },
+          orderBy: { createdAt: 'desc' },
+        }),
+        this.prisma.movie.count(),
+      ]);
+      return { movies, total, skip: Number(skip), take: Number(take) };
+    } catch (error) {
+      this.logger.error(`Error fetching admin movies: ${error.message}`);
+      throw new BadRequestException('Failed to fetch movies');
+    }
+  }
+
+  /**
    * Create new movie
    */
   async createMovie(userId: string, input: CreateMovieInput) {
@@ -147,17 +168,13 @@ export class AdminService {
     try {
       const movie = await this.prisma.movie.findUnique({
         where: { id: movieId },
-        select: { bunnyStreamId: true },
       });
 
       if (!movie) {
         throw new NotFoundException('Movie not found');
       }
 
-      if (!movie.bunnyStreamId) {
-        throw new BadRequestException('Movie must be uploaded to Bunny Stream first');
-      }
-
+      // Allow publishing even without Bunny Stream — video can be added later
       const updated = await this.prisma.movie.update({
         where: { id: movieId },
         data: { status: 'PUBLISHED' },

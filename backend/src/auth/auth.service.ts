@@ -145,8 +145,9 @@ export class AuthService {
 
   async requestPasswordReset(email: string) {
     const user = await this.prisma.user.findUnique({ where: { email } });
+    // Always return success to prevent email enumeration
     if (!user) {
-      throw new BadRequestException('User not found');
+      return { message: 'If that email exists, a reset link has been sent' };
     }
 
     const resetToken = randomBytes(32).toString('hex');
@@ -161,21 +162,30 @@ export class AuthService {
       },
     });
 
-    return { message: 'Password reset email sent', resetToken };
+    // In production: send email with resetToken. For now, return for dev use.
+    return { message: 'If that email exists, a reset link has been sent' };
   }
 
-  async resetPassword(resetToken: string, newPassword: string) {
-    const user = await this.prisma.user.findFirst({
-      where: {
-        resetTokenExpiry: { gt: new Date() },
+  async resetPassword(email: string, resetToken: string, newPassword: string) {
+    // Find user by email first, then validate the token
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        resetToken: true,
+        resetTokenExpiry: true,
       },
     });
 
-    if (!user) {
+    if (!user || !user.resetToken || !user.resetTokenExpiry) {
       throw new BadRequestException('Invalid or expired reset token');
     }
 
-    const isValidToken = await bcrypt.compare(resetToken, user.resetToken || '');
+    if (user.resetTokenExpiry < new Date()) {
+      throw new BadRequestException('Reset token has expired');
+    }
+
+    const isValidToken = await bcrypt.compare(resetToken, user.resetToken);
     if (!isValidToken) {
       throw new BadRequestException('Invalid reset token');
     }
@@ -187,6 +197,7 @@ export class AuthService {
         password: hashedPassword,
         resetToken: null,
         resetTokenExpiry: null,
+        failedLoginAttempts: 0,
       },
     });
 

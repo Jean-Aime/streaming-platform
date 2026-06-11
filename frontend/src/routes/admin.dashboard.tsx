@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { AlertCircle, CheckCircle, Database, Server, Activity, Users, Film, DollarSign } from "lucide-react";
+import { AlertCircle, CheckCircle, Users, Film, Star, TrendingUp, RefreshCw } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
 import { requireAdminAuth } from "@/lib/auth/admin-guard";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export const Route = createFileRoute("/admin/dashboard")({
   beforeLoad: async () => {
@@ -10,18 +12,17 @@ export const Route = createFileRoute("/admin/dashboard")({
   },
   head: () => ({
     meta: [
-      { title: "Admin Dashboard — Reba" },
-      { name: "description", content: "Admin dashboard with system status and metrics" },
+      { title: "Admin Dashboard — Streaming Platform" },
+      { name: "description", content: "Admin dashboard with system status and platform metrics" },
     ],
   }),
   component: AdminDashboard,
 });
 
 interface SystemStatus {
-  database: boolean;
   api: boolean;
+  database: boolean;
   auth: boolean;
-  message?: string;
 }
 
 interface Stats {
@@ -33,19 +34,10 @@ interface Stats {
 }
 
 function AdminDashboard() {
-  const [systemStatus, setSystemStatus] = useState<SystemStatus>({
-    database: false,
-    api: false,
-    auth: false,
-  });
-  const [stats, setStats] = useState<Stats>({
-    totalUsers: 0,
-    totalMovies: 0,
-    totalReviews: 0,
-    totalRevenue: 0,
-    activeSubscriptions: 0,
-  });
+  const [systemStatus, setSystemStatus] = useState<SystemStatus>({ api: false, database: false, auth: false });
+  const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusLoading, setStatusLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,191 +46,169 @@ function AdminDashboard() {
   }, []);
 
   const checkSystemStatus = async () => {
-    try {
-      setError(null);
-      
-      const apiHealthCheck = await fetch("http://localhost:3000/api/health", {
-        method: "GET",
-      }).then(() => true).catch(() => false);
-
-      const authCheck = await apiClient.get("/auth/me").then(() => true).catch(() => false);
-
-      const databaseCheck = await fetch("http://localhost:3000/api/admin/health", {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${localStorage.getItem("auth") ? JSON.parse(localStorage.getItem("auth") || "{}").token : ""}`,
-        },
-      }).then(() => true).catch(() => false);
-
-      setSystemStatus({
-        database: databaseCheck,
-        api: apiHealthCheck,
-        auth: authCheck,
-      });
-    } catch (err) {
-      setError("Failed to check system status");
-      console.error(err);
-    }
+    setStatusLoading(true);
+    const apiOk = await fetch(`${API_BASE}/api/health`).then(() => true).catch(() => false);
+    const authOk = await apiClient.get<any>("/auth/me").then(() => true).catch(() => false);
+    const dbOk = await apiClient.get<any>("/admin/stats").then(() => true).catch(() => false);
+    setSystemStatus({ api: apiOk, database: dbOk, auth: authOk });
+    setStatusLoading(false);
   };
 
   const fetchStats = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      const response = await apiClient.get("/admin/stats");
-      setStats(response as Stats);
-    } catch (err) {
-      console.error("Failed to fetch stats:", err);
-      setStats({
-        totalUsers: 0,
-        totalMovies: 0,
-        totalReviews: 0,
-        totalRevenue: 0,
-        activeSubscriptions: 0,
-      });
+      const data = await apiClient.get<Stats>("/admin/stats");
+      setStats(data);
+    } catch {
+      setError("Could not load stats. Make sure the backend is running.");
     } finally {
       setLoading(false);
     }
   };
 
-  const StatusBadge = ({ status, label }: { status: boolean; label: string }) => (
-    <div className="flex items-center gap-3 rounded-lg bg-surface p-4">
-      <div className="flex-1">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-lg font-semibold text-foreground">
-          {status ? "Connected" : "Disconnected"}
-        </p>
-      </div>
-      {status ? (
-        <CheckCircle className="h-8 w-8 text-green-500" />
-      ) : (
-        <AlertCircle className="h-8 w-8 text-red-500" />
-      )}
-    </div>
-  );
-
-  const StatCard = ({ icon: Icon, label, value }: { icon: any; label: string; value: number | string }) => (
-    <div className="rounded-lg bg-surface p-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">{value}</p>
-        </div>
-        <Icon className="h-8 w-8 text-primary" />
-      </div>
-    </div>
-  );
-
   return (
-    <div className="space-y-8 p-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-black text-foreground">Admin Dashboard</h1>
-        <p className="mt-2 text-muted-foreground">System status and platform metrics</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-black text-foreground">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Platform overview and system status</p>
+        </div>
+        <button
+          onClick={() => { checkSystemStatus(); fetchStats(); }}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Refresh
+        </button>
       </div>
 
-      {/* Error Alert */}
+      {/* Error */}
       {error && (
-        <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-4">
-          <p className="text-sm text-red-500">{error}</p>
+        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4">
+          <p className="text-sm text-destructive">{error}</p>
         </div>
       )}
 
       {/* System Status */}
-      <div>
-        <h2 className="mb-4 text-xl font-bold text-foreground">System Status</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          <StatusBadge status={systemStatus.api} label="API Server" />
-          <StatusBadge status={systemStatus.database} label="Database" />
-          <StatusBadge status={systemStatus.auth} label="Authentication" />
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-foreground">System Status</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[
+            { label: "API Server", key: "api" as const },
+            { label: "Database", key: "database" as const },
+            { label: "Authentication", key: "auth" as const },
+          ].map(({ label, key }) => (
+            <div key={key} className="flex items-center justify-between rounded-xl bg-surface p-4 ring-1 ring-border">
+              <div>
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className={`mt-1 text-sm font-bold ${systemStatus[key] ? "text-green-500" : "text-destructive"}`}>
+                  {statusLoading ? "Checking…" : systemStatus[key] ? "Online" : "Offline"}
+                </p>
+              </div>
+              {statusLoading ? (
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              ) : systemStatus[key] ? (
+                <CheckCircle className="h-6 w-6 text-green-500" />
+              ) : (
+                <AlertCircle className="h-6 w-6 text-destructive" />
+              )}
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* Quick Actions */}
-      <div className="flex gap-3">
-        <button
-          onClick={checkSystemStatus}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-        >
-          Refresh Status
-        </button>
-        <button
-          onClick={fetchStats}
-          className="rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent transition-colors"
-        >
-          Refresh Stats
-        </button>
-      </div>
-
-      {/* Statistics */}
-      <div>
-        <h2 className="mb-4 text-xl font-bold text-foreground">Platform Metrics</h2>
+      {/* Stats */}
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-foreground">Platform Metrics</h2>
         {loading ? (
-          <div className="rounded-lg bg-surface p-8 text-center">
-            <p className="text-muted-foreground">Loading statistics...</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-28 animate-pulse rounded-xl bg-surface ring-1 ring-border" />
+            ))}
+          </div>
+        ) : stats ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard icon={Users} label="Total Users" value={stats.totalUsers.toLocaleString()} color="text-blue-500" />
+            <StatCard icon={Film} label="Total Movies" value={stats.totalMovies.toLocaleString()} color="text-purple-500" />
+            <StatCard icon={Star} label="Total Reviews" value={stats.totalReviews.toLocaleString()} color="text-yellow-500" />
+            <StatCard icon={TrendingUp} label="Active Subscriptions" value={stats.activeSubscriptions.toLocaleString()} color="text-green-500" />
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            <StatCard icon={Users} label="Total Users" value={stats.totalUsers} />
-            <StatCard icon={Film} label="Total Movies" value={stats.totalMovies} />
-            <StatCard icon={Activity} label="Total Reviews" value={stats.totalReviews} />
-            <StatCard icon={DollarSign} label="Total Revenue" value={`$${stats.totalRevenue.toFixed(2)}`} />
-            <StatCard icon={Users} label="Active Subscriptions" value={stats.activeSubscriptions} />
+          <div className="rounded-xl bg-surface p-8 text-center ring-1 ring-border">
+            <p className="text-sm text-muted-foreground">No stats available. Connect the backend to see live data.</p>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Default Credentials */}
-      <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-6">
-        <h3 className="font-bold text-blue-500 mb-3">Default Admin Credentials</h3>
-        <div className="space-y-2 text-sm">
-          <p><span className="font-semibold">Email:</span> admin@streaming.local</p>
-          <p><span className="font-semibold">Password:</span> Admin@123456</p>
-          <p className="text-xs text-muted-foreground mt-3">⚠️ Change these credentials immediately after first login for security</p>
+      {/* Quick Links */}
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-foreground">Quick Actions</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { href: "/admin/content-manager", label: "Manage Content", desc: "Add, edit, or remove movies" },
+            { href: "/admin/users", label: "Manage Users", desc: "View and moderate user accounts" },
+            { href: "/admin/analytics", label: "View Analytics", desc: "Watch time and growth charts" },
+          ].map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="rounded-xl bg-surface p-5 ring-1 ring-border hover:ring-primary transition-all group"
+            >
+              <p className="font-bold text-foreground group-hover:text-primary transition-colors">{link.label}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{link.desc}</p>
+            </a>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* API Endpoints Reference */}
-      <div>
-        <h2 className="mb-4 text-xl font-bold text-foreground">API Endpoints</h2>
-        <div className="rounded-lg bg-surface p-6">
-          <div className="space-y-3 text-sm font-mono">
-            <p><span className="text-primary">GET</span> /api/admin/stats - Platform statistics</p>
-            <p><span className="text-primary">GET</span> /api/admin/users - List all users</p>
-            <p><span className="text-primary">GET</span> /api/admin/movies - List all movies</p>
-            <p><span className="text-primary">POST</span> /api/admin/movies - Create movie</p>
-            <p><span className="text-primary">PUT</span> /api/admin/movies/:id - Update movie</p>
-            <p><span className="text-primary">DELETE</span> /api/admin/movies/:id - Delete movie</p>
-            <p><span className="text-primary">GET</span> /api/auth/me - Get current user</p>
-            <p><span className="text-primary">POST</span> /api/auth/refresh - Refresh token</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Database Connection Info */}
-      <div>
-        <h2 className="mb-4 text-xl font-bold text-foreground">Database Connection</h2>
-        <div className="rounded-lg bg-surface p-6">
-          <div className="space-y-3 text-sm">
-            <div>
-              <p className="text-muted-foreground">Status:</p>
-              <p className="font-semibold text-foreground">
-                {systemStatus.database ? (
-                  <span className="text-green-500">✓ Connected</span>
-                ) : (
-                  <span className="text-red-500">✗ Disconnected</span>
-                )}
+      {/* API Reference */}
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-foreground">API Reference</h2>
+        <div className="rounded-xl bg-surface p-6 ring-1 ring-border">
+          <div className="grid gap-2 text-xs font-mono sm:grid-cols-2">
+            {[
+              ["GET", "/api/admin/stats"],
+              ["GET", "/api/admin/users"],
+              ["GET", "/api/movies?skip=0&take=20"],
+              ["GET", "/api/movies/trending"],
+              ["POST", "/api/auth/login"],
+              ["GET", "/api/auth/me"],
+              ["POST", "/api/auth/refresh"],
+              ["GET", "/api/streaming/playback/:movieId"],
+            ].map(([method, path]) => (
+              <p key={path} className="flex items-center gap-2">
+                <span className={`font-bold ${method === "GET" ? "text-blue-400" : "text-green-400"}`}>{method}</span>
+                <span className="text-muted-foreground">{path}</span>
               </p>
-            </div>
-            <div>
-              <p className="text-muted-foreground">ORM:</p>
-              <p className="font-semibold text-foreground">Prisma</p>
-            </div>
-            <div>
-              <p className="text-muted-foreground">Connection String:</p>
-              <p className="font-mono text-xs text-muted-foreground">DATABASE_URL in .env</p>
-            </div>
+            ))}
           </div>
         </div>
+      </section>
+    </div>
+  );
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string;
+  color: string;
+}) {
+  return (
+    <div className="rounded-xl bg-surface p-6 ring-1 ring-border">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="mt-2 text-3xl font-black text-foreground">{value}</p>
+        </div>
+        <Icon className={`h-7 w-7 ${color}`} />
       </div>
     </div>
   );

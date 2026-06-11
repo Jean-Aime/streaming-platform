@@ -12,15 +12,17 @@ export class UsersController {
   @Get('profile')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('access-token')
-  @ApiOperation({ summary: 'Get current user profile' })
+  @ApiOperation({ summary: 'Get current user profile with counts' })
   async getProfile(@Request() req: any) {
     return this.usersService.getProfile(req.user.sub);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get user by ID' })
-  async findById(@Param('id') id: string) {
-    return this.usersService.findById(id);
+  @Get('statistics')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({ summary: 'Get user activity statistics' })
+  async getStatistics(@Request() req: any) {
+    return this.usersService.getUserStatistics(req.user.sub);
   }
 
   @Put('profile')
@@ -31,9 +33,15 @@ export class UsersController {
     return this.usersService.update(req.user.sub, updateUserDto);
   }
 
+  @Get(':id')
+  @ApiOperation({ summary: 'Get user by ID' })
+  async findById(@Param('id') id: string) {
+    return this.usersService.findById(id);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all users (paginated)' })
-  async getAllUsers(@Query('skip') skip = 0, @Query('take') take = 10) {
-    return this.usersService.getAllUsers(skip, take);
+  async getAllUsers(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.usersService.getAllUsers(Number(skip) || 0, Number(take) || 10);
   }
 }

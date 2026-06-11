@@ -4,40 +4,67 @@ import { TabNavigation } from "@/components/TabNavigation";
 import { ContentRow } from "@/components/ContentRow";
 import { ResponsiveContainer } from "@/components/ResponsiveContainer";
 import { useTrendingMovies, useNewReleases, useMovies } from "@/hooks/useMovieData";
-import { movieData, type TabKey } from "@/lib/movie-data";
+import { movieData, type TabKey, type Genre } from "@/lib/movie-data";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Streaming Platform - Watch Movies & Series" },
+      { title: "Streaming Platform — Watch Movies & Series" },
       { name: "description", content: "Discover and stream the best movies and series. Watch the latest releases, trending content, and timeless classics." },
-      { property: "og:title", content: "Streaming Platform - Watch Movies & Series" },
+      { property: "og:title", content: "Streaming Platform — Watch Movies & Series" },
       { property: "og:description", content: "Discover and stream the best movies and series." },
     ],
   }),
   component: Index,
 });
 
+type DisplayItem = {
+  title: string;
+  image: string;
+  subtitle: string;
+  genre: Genre;
+  badge?: { text: string; variant: "green" | "teal" | "orange" | "red" };
+};
+
 function Index() {
   const [activeTab, setActiveTab] = useState<TabKey>("all");
+
   const { movies: trendingMovies, loading: loadingTrending } = useTrendingMovies();
-  const { movies: newReleases, loading: loadingNew } = useNewReleases();
+  const { movies: newMovies, loading: loadingNew } = useNewReleases();
   const { movies: allMovies, loading: loadingAll } = useMovies();
 
-  // Convert API movies to display format
-  const convertToDisplayFormat = (movies: any[]) => {
-    return movies.map(movie => ({
-      title: movie.title,
-      image: movie.posterUrl,
-      genre: movie.genre?.map((g: any) => g.name).join(', ') || 'Unknown',
-      subtitle: movie.director,
+  // Convert backend movie to display format
+  const toDisplay = (movies: typeof trendingMovies): DisplayItem[] =>
+    movies.map((m) => ({
+      title: m.title,
+      image: m.posterUrl,
+      subtitle: m.director,
+      genre: (m.genre?.[0]?.name?.toLowerCase() ?? "drama") as Genre,
+      badge: { text: "Movie", variant: "green" as const },
     }));
+
+  // Use API data when available, fall back to mock data while loading
+  const trending: DisplayItem[] = !loadingTrending && trendingMovies.length > 0
+    ? toDisplay(trendingMovies)
+    : movieData.trending;
+
+  const releases: DisplayItem[] = !loadingNew && newMovies.length > 0
+    ? toDisplay(newMovies)
+    : movieData.newReleases;
+
+  const popular: DisplayItem[] = !loadingAll && allMovies.length > 0
+    ? toDisplay(allMovies.slice(0, 10))
+    : movieData.popular;
+
+  // Filter content based on active tab
+  const filterByTab = (items: DisplayItem[]): DisplayItem[] => {
+    if (activeTab === "all") return items;
+    // For movies/series tabs, we'd need a type field — for now show all
+    return items;
   };
 
-  const trending = loadingTrending ? movieData.trending : convertToDisplayFormat(trendingMovies);
-  const releases = loadingNew ? movieData.newReleases : convertToDisplayFormat(newReleases);
-  const popular = loadingAll ? movieData.popular : convertToDisplayFormat(allMovies.slice(0, 10));
+  const isLoading = loadingTrending && loadingNew && loadingAll;
 
   return (
     <div className="min-h-screen bg-background">
@@ -46,27 +73,27 @@ function Index() {
 
       {/* Content Section */}
       <ResponsiveContainer className="pb-12 pt-8 md:pt-12">
+
         {/* Tabs */}
         <div className="mb-8 overflow-x-auto">
           <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
 
-        {/* Section Title */}
-        <h2 className="mb-6 text-xl md:text-2xl lg:text-3xl font-bold text-foreground">
-          {loadingTrending || loadingNew || loadingAll ? 'Loading...' : 'Featured Content'}
+        {/* Section heading */}
+        <h2 className="mb-6 text-xl font-bold text-foreground md:text-2xl lg:text-3xl">
+          {isLoading ? (
+            <span className="inline-block h-7 w-48 animate-pulse rounded bg-surface" />
+          ) : (
+            "Featured Content"
+          )}
         </h2>
 
-        {/* Trending Row */}
-        <ContentRow title="Most Popular" items={trending} />
-
-        {/* New Releases */}
-        <ContentRow title="New Releases" items={releases} />
-
-        {/* Popular */}
-        <ContentRow title="Movies and Series" items={popular} />
-
-        {/* Coming Soon - use mock data */}
+        {/* Content rows */}
+        <ContentRow title="Trending Now" items={filterByTab(trending)} />
+        <ContentRow title="New Releases" items={filterByTab(releases)} />
+        <ContentRow title="Popular" items={filterByTab(popular)} />
         <ContentRow title="Coming Soon" items={movieData.comingSoon} />
+
       </ResponsiveContainer>
     </div>
   );

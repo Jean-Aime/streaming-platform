@@ -12,17 +12,27 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/common/guards/roles.guard';
+import { Roles } from '@/common/decorators/roles.decorator';
 
 @ApiTags('Admin')
 @Controller('api/admin')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(UserRole.ADMIN)
 @ApiBearerAuth('access-token')
 export class AdminController {
   constructor(private adminService: AdminService) {}
 
   // ============ MOVIES ============
+
+  @Get('movies')
+  @ApiOperation({ summary: 'Get all movies for admin (Admin only)' })
+  async getMovies(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.adminService.getAllMoviesForAdmin(Number(skip) || 0, Number(take) || 20);
+  }
 
   @Post('movies')
   @ApiOperation({ summary: 'Create new movie (Admin only)' })
@@ -62,8 +72,8 @@ export class AdminController {
 
   @Get('users')
   @ApiOperation({ summary: 'Get all users (Admin only)' })
-  async getAllUsers(@Query('skip') skip = 0, @Query('take') take = 20) {
-    return this.adminService.getAllUsers(skip, take);
+  async getAllUsers(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.adminService.getAllUsers(Number(skip) || 0, Number(take) || 20);
   }
 
   @Post('users/:id/ban')
@@ -94,8 +104,8 @@ export class AdminController {
 
   @Get('revenue')
   @ApiOperation({ summary: 'Get revenue statistics (Admin only)' })
-  async getRevenueStats(@Query('days') days = 30) {
-    return this.adminService.getRevenueStats(days);
+  async getRevenueStats(@Query('days') days?: string) {
+    return this.adminService.getRevenueStats(Number(days) || 30);
   }
 
   @Get('content')
@@ -108,8 +118,8 @@ export class AdminController {
 
   @Get('ads')
   @ApiOperation({ summary: 'Get all ads (Admin only)' })
-  async getAllAds(@Query('skip') skip = 0, @Query('take') take = 20) {
-    return this.adminService.getAllAds(skip, take);
+  async getAllAds(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.adminService.getAllAds(Number(skip) || 0, Number(take) || 20);
   }
 
   @Post('ads')

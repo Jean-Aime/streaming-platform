@@ -9,14 +9,14 @@ export class SeriesController {
 
   @Get('trending')
   @ApiOperation({ summary: 'Get trending series' })
-  async getTrending(@Query('limit') limit = 10) {
-    return this.seriesService.getTrending(limit);
+  async getTrending(@Query('limit') limit?: string) {
+    return this.seriesService.getTrending(Number(limit) || 10);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all series' })
-  async findAll(@Query('skip') skip = 0, @Query('take') take = 20) {
-    return this.seriesService.findAll(skip, take);
+  async findAll(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.seriesService.findAll(Number(skip) || 0, Number(take) || 20);
   }
 
   @Get(':id')

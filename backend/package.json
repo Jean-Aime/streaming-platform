@@ -21,7 +21,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "node_modules/.bin/ts-node --project tsconfig.json prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.3.0",
@@ -33,6 +33,7 @@
     "@nestjs/swagger": "^7.1.16",
     "@nestjs/throttler": "^6.5.0",
     "@prisma/client": "^5.8.0",
+    "@types/multer": "^2.1.0",
     "bcrypt": "^5.1.1",
     "class-sanitizer": "^1.0.1",
     "class-transformer": "^0.5.1",
@@ -40,6 +41,7 @@
     "express-rate-limit": "^8.5.2",
     "helmet": "^8.2.0",
     "helmet-csp": "^4.0.0",
+    "multer": "^2.1.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.1.13",

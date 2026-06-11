@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { reviewApi } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth/auth-context';
 
 export interface Review {
   id: string;
@@ -16,98 +18,115 @@ export interface Review {
 }
 
 export interface ReviewContextType {
-  reviews: Review[];
-  addReview: (review: Omit<Review, 'id' | 'createdAt' | 'updatedAt' | 'helpful' | 'unhelpful'>) => void;
-  updateReview: (id: string, review: Partial<Review>) => void;
-  deleteReview: (id: string) => void;
+  /** Cached reviews keyed by movieId */
+  reviewsByMovie: Record<string, Review[]>;
+  loadingIds: Set<string>;
+  fetchMovieReviews: (movieId: string) => Promise<void>;
   getMovieReviews: (movieId: string) => Review[];
-  markHelpful: (reviewId: string) => void;
-  markUnhelpful: (reviewId: string) => void;
+  addReview: (movieId: string, rating: number, title: string, content: string) => Promise<void>;
+  updateReview: (id: string, data: { rating?: number; title?: string; content?: string }) => Promise<void>;
+  deleteReview: (id: string, movieId: string) => Promise<void>;
+  markHelpful: (reviewId: string, movieId: string) => Promise<void>;
 }
 
 const ReviewContext = createContext<ReviewContextType | undefined>(undefined);
 
 export function ReviewProvider({ children }: { children: ReactNode }) {
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const { isAuthenticated } = useAuth();
+  const [reviewsByMovie, setReviewsByMovie] = useState<Record<string, Review[]>>({});
+  const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    const stored = localStorage.getItem('reviews');
-    if (stored) {
-      try {
-        setReviews(JSON.parse(stored));
-      } catch (e) {
-        console.error('Failed to load reviews from storage');
-      }
+  const setLoading = (id: string, on: boolean) =>
+    setLoadingIds((prev) => { const next = new Set(prev); on ? next.add(id) : next.delete(id); return next; });
+
+  const fetchMovieReviews = useCallback(async (movieId: string) => {
+    // Don't refetch if already loaded
+    if (reviewsByMovie[movieId]) return;
+    setLoading(movieId, true);
+    try {
+      const data = await reviewApi.getByMovie(movieId);
+      const list = Array.isArray(data) ? data : (data as any)?.reviews ?? [];
+      setReviewsByMovie((prev) => ({ ...prev, [movieId]: list }));
+    } catch {
+      // set empty so we don't retry indefinitely
+      setReviewsByMovie((prev) => ({ ...prev, [movieId]: [] }));
+    } finally {
+      setLoading(movieId, false);
     }
+  }, [reviewsByMovie]);
+
+  const getMovieReviews = useCallback(
+    (movieId: string) => reviewsByMovie[movieId] ?? [],
+    [reviewsByMovie]
+  );
+
+  const addReview = useCallback(async (
+    movieId: string,
+    rating: number,
+    title: string,
+    content: string,
+  ) => {
+    if (!isAuthenticated) throw new Error('Must be logged in to review');
+    const data = await reviewApi.create({ movieId, rating, title, content });
+    setReviewsByMovie((prev) => ({
+      ...prev,
+      [movieId]: [data as any, ...(prev[movieId] ?? [])],
+    }));
+  }, [isAuthenticated]);
+
+  const updateReview = useCallback(async (
+    id: string,
+    updates: { rating?: number; title?: string; content?: string },
+  ) => {
+    const data = await reviewApi.update(id, updates) as any;
+    setReviewsByMovie((prev) => {
+      const movieId = data?.movieId;
+      if (!movieId || !prev[movieId]) return prev;
+      return {
+        ...prev,
+        [movieId]: prev[movieId].map((r) => (r.id === id ? { ...r, ...data } : r)),
+      };
+    });
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('reviews', JSON.stringify(reviews));
-  }, [reviews]);
+  const deleteReview = useCallback(async (id: string, movieId: string) => {
+    await reviewApi.delete(id);
+    setReviewsByMovie((prev) => ({
+      ...prev,
+      [movieId]: (prev[movieId] ?? []).filter((r) => r.id !== id),
+    }));
+  }, []);
 
-  const addReview = (review: Omit<Review, 'id' | 'createdAt' | 'updatedAt' | 'helpful' | 'unhelpful'>) => {
-    const newReview: Review = {
-      ...review,
-      id: Date.now().toString(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      helpful: 0,
-      unhelpful: 0,
-    };
-    setReviews((prev) => [newReview, ...prev]);
-  };
-
-  const updateReview = (id: string, updates: Partial<Review>) => {
-    setReviews((prev) =>
-      prev.map((r) =>
-        r.id === id
-          ? { ...r, ...updates, updatedAt: new Date().toISOString() }
-          : r
-      )
-    );
-  };
-
-  const deleteReview = (id: string) => {
-    setReviews((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  const getMovieReviews = (movieId: string) => {
-    return reviews.filter((r) => r.movieId === movieId);
-  };
-
-  const markHelpful = (reviewId: string) => {
-    updateReview(reviewId, {
-      helpful: (reviews.find((r) => r.id === reviewId)?.helpful || 0) + 1,
-    });
-  };
-
-  const markUnhelpful = (reviewId: string) => {
-    updateReview(reviewId, {
-      unhelpful: (reviews.find((r) => r.id === reviewId)?.unhelpful || 0) + 1,
-    });
-  };
-
-  const value: ReviewContextType = {
-    reviews,
-    addReview,
-    updateReview,
-    deleteReview,
-    getMovieReviews,
-    markHelpful,
-    markUnhelpful,
-  };
+  const markHelpful = useCallback(async (reviewId: string, movieId: string) => {
+    await reviewApi.markHelpful(reviewId);
+    setReviewsByMovie((prev) => ({
+      ...prev,
+      [movieId]: (prev[movieId] ?? []).map((r) =>
+        r.id === reviewId ? { ...r, helpful: r.helpful + 1 } : r
+      ),
+    }));
+  }, []);
 
   return (
-    <ReviewContext.Provider value={value}>
+    <ReviewContext.Provider
+      value={{
+        reviewsByMovie,
+        loadingIds,
+        fetchMovieReviews,
+        getMovieReviews,
+        addReview,
+        updateReview,
+        deleteReview,
+        markHelpful,
+      }}
+    >
       {children}
     </ReviewContext.Provider>
   );
 }
 
 export function useReviews() {
-  const context = useContext(ReviewContext);
-  if (!context) {
-    throw new Error('useReviews must be used within ReviewProvider');
-  }
-  return context;
+  const ctx = useContext(ReviewContext);
+  if (!ctx) throw new Error('useReviews must be used within ReviewProvider');
+  return ctx;
 }

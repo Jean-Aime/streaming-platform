@@ -18,6 +18,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as GenresRouteImport } from './routes/genres'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -30,6 +31,7 @@ import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminContentManagerRouteImport } from './routes/admin.content-manager'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminMovieDetailIdRouteImport } from './routes/admin.movie-detail.$id'
 
 const WatchlistRoute = WatchlistRouteImport.update({
   id: '/watchlist',
@@ -74,6 +76,11 @@ const MessagesRoute = MessagesRouteImport.update({
 const GenresRoute = GenresRouteImport.update({
   id: '/genres',
   path: '/genres',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -136,11 +143,17 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMovieDetailIdRoute = AdminMovieDetailIdRouteImport.update({
+  id: '/movie-detail/$id',
+  path: '/movie-detail/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/genres': typeof GenresRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
@@ -159,10 +172,12 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/genres': typeof GenresRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
@@ -181,12 +196,14 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/genres': typeof GenresRoute
   '/messages': typeof MessagesRoute
   '/movies': typeof MoviesRoute
@@ -205,6 +222,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,6 +230,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/forgot-password'
     | '/genres'
     | '/messages'
     | '/movies'
@@ -230,10 +249,12 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/watch/$id'
     | '/admin/'
+    | '/admin/movie-detail/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/forgot-password'
     | '/genres'
     | '/messages'
     | '/movies'
@@ -252,11 +273,13 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/watch/$id'
     | '/admin'
+    | '/admin/movie-detail/$id'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/auth'
+    | '/forgot-password'
     | '/genres'
     | '/messages'
     | '/movies'
@@ -275,12 +298,14 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/watch/$id'
     | '/admin/'
+    | '/admin/movie-detail/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   GenresRoute: typeof GenresRoute
   MessagesRoute: typeof MessagesRoute
   MoviesRoute: typeof MoviesRoute
@@ -356,6 +381,13 @@ declare module '@tanstack/react-router' {
       path: '/genres'
       fullPath: '/genres'
       preLoaderRoute: typeof GenresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -442,6 +474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/movie-detail/$id': {
+      id: '/admin/movie-detail/$id'
+      path: '/movie-detail/$id'
+      fullPath: '/admin/movie-detail/$id'
+      preLoaderRoute: typeof AdminMovieDetailIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -454,6 +493,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminMovieDetailIdRoute: typeof AdminMovieDetailIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -465,6 +505,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminMovieDetailIdRoute: AdminMovieDetailIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -473,6 +514,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   GenresRoute: GenresRoute,
   MessagesRoute: MessagesRoute,
   MoviesRoute: MoviesRoute,

@@ -147,10 +147,15 @@ export class StreamingService {
 
   /**
    * Verify playback token validity
+   * The token must have been generated with the same expiresAt that is provided
    */
-  async verifyPlaybackToken(token: string, movieId: string, userId: string): Promise<boolean> {
+  async verifyPlaybackToken(token: string, movieId: string, userId: string, expiresAt: number): Promise<boolean> {
     try {
-      const expiresAt = Math.floor(Date.now() / 1000) + this.playbackTokenTTL;
+      // Reject already-expired tokens
+      if (expiresAt < Math.floor(Date.now() / 1000)) {
+        return false;
+      }
+
       const expectedToken = crypto
         .createHash('sha256')
         .update(`${movieId}${userId}${expiresAt}${this.tokenAuthKey}`)

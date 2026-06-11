@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Search, Home, User, Bookmark, Film, Tv, LogOut, LayoutGrid, Bell, Globe } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n/context";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 
 const navItemsConfig = [
@@ -24,7 +24,17 @@ export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t, language, setLanguage, languages } = useI18n();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+
+  // Properly reactive mobile detection with resize listener
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const renderItem = (item: { icon: typeof Home; labelKey: string; to: string }) => {
     const Icon = item.icon;

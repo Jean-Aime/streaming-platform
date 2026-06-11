@@ -1,6 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAdminAuth } from "@/lib/auth/admin-guard";
+import { useState } from "react";
 
 export const Route = createFileRoute("/admin/settings")({
+  beforeLoad: async () => {
+    await requireAdminAuth();
+  },
+  head: () => ({
+    meta: [{ title: "Settings — Admin" }],
+  }),
   component: AdminSettings,
 });
 

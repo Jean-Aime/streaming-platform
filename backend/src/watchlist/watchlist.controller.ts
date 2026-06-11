@@ -30,10 +30,10 @@ export class WatchlistController {
   @ApiOperation({ summary: 'Get user watchlist' })
   async getUserWatchlist(
     @Request() req: any,
-    @Query('skip') skip = 0,
-    @Query('take') take = 20,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
   ) {
-    return this.watchlistService.getUserWatchlist(req.user.sub, skip, take);
+    return this.watchlistService.getUserWatchlist(req.user.sub, Number(skip) || 0, Number(take) || 20);
   }
 
   @Get('check/:movieId')

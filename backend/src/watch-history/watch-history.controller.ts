@@ -30,10 +30,10 @@ export class WatchHistoryController {
   @ApiOperation({ summary: 'Get user watch history' })
   async getUserHistory(
     @Request() req: any,
-    @Query('skip') skip = 0,
-    @Query('take') take = 20,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
   ) {
-    return this.watchHistoryService.getUserHistory(req.user.sub, skip, take);
+    return this.watchHistoryService.getUserHistory(req.user.sub, Number(skip) || 0, Number(take) || 20);
   }
 
   @Get('continue-watching')

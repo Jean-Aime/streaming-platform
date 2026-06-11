@@ -23,28 +23,12 @@ class ApiClient {
 
   constructor(baseUrl: string = API_URL) {
     this.baseUrl = baseUrl;
-    this.loadToken();
-  }
-
-  private loadToken() {
-    const auth = localStorage.getItem('auth');
-    if (auth) {
-      try {
-        const { token } = JSON.parse(auth);
-        this.token = token;
-      } catch (e) {
-        console.error('Failed to load token from storage');
-      }
-    }
+    // Token is set externally by AuthProvider via setToken()
+    // Do NOT read from localStorage here — auth-context owns that
   }
 
   setToken(token: string | null) {
     this.token = token;
-    if (token) {
-      localStorage.setItem('auth', JSON.stringify({ token }));
-    } else {
-      localStorage.removeItem('auth');
-    }
   }
 
   getToken(): string | null {
@@ -269,3 +253,123 @@ export const adminApi = {
   unbanUser: (id: string) => 
     apiClient.post(`/admin/users/${id}/unban`, {}),
 };
+
+// Upload API — multipart/form-data (file from device)
+export interface UploadResult {
+  url: string;
+  filename: string;
+  originalName: string;
+  size: number;
+  mimetype: string;
+  hlsUrl?: string;
+}
+
+/**
+ * Upload a single image file (poster / banner / thumbnail).
+ * Returns the public URL served by the backend.
+ */
+export async function uploadImage(file: File, type: 'poster' | 'banner' | 'image' = 'image'): Promise<UploadResult> {
+  const token = apiClient.getToken();
+  const form = new FormData();
+  form.append('file', file);
+
+  const res = await fetch(`${API_BASE_URL}/api/upload/${type}`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as any).message || `Upload failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+/**
+ * Upload a video file (MP4, WebM, MKV — up to 2 GB).
+ * Returns { url, hlsUrl } that can be stored on the movie record.
+ */
+export async function uploadVideo(
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<UploadResult> {
+  const token = apiClient.getToken();
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const form = new FormData();
+    form.append('file', file);
+
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        onProgress?.(Math.round((e.loaded / e.total) * 100));
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText));
+        } catch {
+          reject(new Error('Invalid response from server'));
+        }
+      } else {
+        try {
+          const err = JSON.parse(xhr.responseText);
+          reject(new Error(err.message || `Upload failed: ${xhr.status}`));
+        } catch {
+          reject(new Error(`Upload failed: ${xhr.status}`));
+        }
+      }
+    });
+
+    xhr.addEventListener('error', () => reject(new Error('Network error during upload')));
+    xhr.addEventListener('abort', () => reject(new Error('Upload cancelled')));
+
+    xhr.open('POST', `${API_BASE_URL}/api/upload/video`);
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.send(form);
+  });
+}
+
+/**
+ * Upload a trailer video file.
+ */
+export async function uploadTrailer(
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<UploadResult> {
+  const token = apiClient.getToken();
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const form = new FormData();
+    form.append('file', file);
+
+    xhr.upload.addEventListener('progress', (e) => {
+      if (e.lengthComputable) {
+        onProgress?.(Math.round((e.loaded / e.total) * 100));
+      }
+    });
+
+    xhr.addEventListener('load', () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); }
+        catch { reject(new Error('Invalid response from server')); }
+      } else {
+        try {
+          const err = JSON.parse(xhr.responseText);
+          reject(new Error(err.message || `Upload failed: ${xhr.status}`));
+        } catch { reject(new Error(`Upload failed: ${xhr.status}`)); }
+      }
+    });
+
+    xhr.addEventListener('error', () => reject(new Error('Network error during upload')));
+    xhr.addEventListener('abort', () => reject(new Error('Upload cancelled')));
+
+    xhr.open('POST', `${API_BASE_URL}/api/upload/trailer`);
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.send(form);
+  });
+}
