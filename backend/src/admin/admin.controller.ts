@@ -14,6 +14,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { AdminService } from './admin.service';
+import { SeriesService } from '@/series/series.service';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/common/guards/roles.guard';
 import { Roles } from '@/common/decorators/roles.decorator';
@@ -24,10 +25,12 @@ import { Roles } from '@/common/decorators/roles.decorator';
 @Roles(UserRole.ADMIN)
 @ApiBearerAuth('access-token')
 export class AdminController {
-  constructor(private adminService: AdminService) {}
+  constructor(
+    private adminService: AdminService,
+    private seriesService: SeriesService,
+  ) {}
 
   // ============ MOVIES ============
-
   @Get('movies')
   @ApiOperation({ summary: 'Get all movies for admin (Admin only)' })
   async getMovies(@Query('skip') skip?: string, @Query('take') take?: string) {
@@ -141,5 +144,81 @@ export class AdminController {
   @ApiOperation({ summary: 'Delete ad (Admin only)' })
   async deleteAd(@Request() req: any, @Param('id') id: string) {
     return this.adminService.deleteAd(req.user.sub, id);
+  }
+
+  // ============ SERIES (Admin) ============
+
+  @Get('series')
+  @ApiOperation({ summary: 'Get all series for admin' })
+  async getAllSeries(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.seriesService.findAll(Number(skip) || 0, Number(take) || 50);
+  }
+
+  @Post('series')
+  @ApiOperation({ summary: 'Create series (Admin only)' })
+  async createSeries(@Body() body: any) {
+    return this.seriesService.createSeries(body);
+  }
+
+  @Put('series/:id')
+  @ApiOperation({ summary: 'Update series (Admin only)' })
+  async updateSeries(@Param('id') id: string, @Body() body: any) {
+    return this.seriesService.updateSeries(id, body);
+  }
+
+  @Delete('series/:id')
+  @ApiOperation({ summary: 'Delete series (Admin only)' })
+  async deleteSeries(@Param('id') id: string) {
+    return this.seriesService.deleteSeries(id);
+  }
+
+  @Post('series/:id/publish')
+  @ApiOperation({ summary: 'Publish series (Admin only)' })
+  async publishSeries(@Param('id') id: string) {
+    return this.seriesService.publishSeries(id);
+  }
+
+  @Post('series/:id/unpublish')
+  @ApiOperation({ summary: 'Unpublish series (Admin only)' })
+  async unpublishSeries(@Param('id') id: string) {
+    return this.seriesService.unpublishSeries(id);
+  }
+
+  // ── Seasons ──
+  @Post('series/:id/seasons')
+  @ApiOperation({ summary: 'Add a season (Admin only)' })
+  async createSeason(@Param('id') id: string, @Body() body: any) {
+    return this.seriesService.createSeason(id, body);
+  }
+
+  @Put('series/:id/seasons/:seasonId')
+  @ApiOperation({ summary: 'Update a season (Admin only)' })
+  async updateSeason(@Param('seasonId') seasonId: string, @Body() body: any) {
+    return this.seriesService.updateSeason(seasonId, body);
+  }
+
+  @Delete('series/:id/seasons/:seasonId')
+  @ApiOperation({ summary: 'Delete a season (Admin only)' })
+  async deleteSeason(@Param('seasonId') seasonId: string) {
+    return this.seriesService.deleteSeason(seasonId);
+  }
+
+  // ── Episodes ──
+  @Post('series/:id/episodes')
+  @ApiOperation({ summary: 'Add an episode (Admin only)' })
+  async createEpisode(@Param('id') id: string, @Body() body: any) {
+    return this.seriesService.createEpisode(id, body);
+  }
+
+  @Put('series/:id/episodes/:episodeId')
+  @ApiOperation({ summary: 'Update an episode (Admin only)' })
+  async updateEpisode(@Param('episodeId') episodeId: string, @Body() body: any) {
+    return this.seriesService.updateEpisode(episodeId, body);
+  }
+
+  @Delete('series/:id/episodes/:episodeId')
+  @ApiOperation({ summary: 'Delete an episode (Admin only)' })
+  async deleteEpisode(@Param('episodeId') episodeId: string) {
+    return this.seriesService.deleteEpisode(episodeId);
   }
 }

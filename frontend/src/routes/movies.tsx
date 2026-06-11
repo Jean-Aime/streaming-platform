@@ -34,13 +34,15 @@ function MoviesPage() {
   const { genre } = Route.useSearch();
   const { movies: apiMovies, loading, error } = useMovies();
 
-  // Map API movies to display format
+  // Map API movies to display format — include real ID for deep-linking
   const apiCards = apiMovies.map((m) => ({
-    title: m.title,
-    image: m.posterUrl,
-    subtitle: m.director,
-    genre: (m.genre?.[0]?.name?.toLowerCase() ?? "drama") as Genre,
-    badge: { text: "Movie", variant: "green" as const },
+    title:       m.title,
+    image:       m.posterUrl,
+    subtitle:    m.director,
+    genre:       (m.genre?.[0]?.name?.toLowerCase() ?? "drama") as Genre,
+    contentId:   m.id,
+    contentType: "movie" as const,
+    badge:       { text: "Movie", variant: "green" as const },
   }));
 
   // Apply genre filter

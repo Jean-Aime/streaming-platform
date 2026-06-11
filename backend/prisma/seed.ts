@@ -474,20 +474,43 @@ async function main() {
         },
       });
 
-      // Create episodes for each season
+      // Create seasons and episodes for each series
       const episodeInserts = [];
       for (let season = 1; season <= s.seasons; season++) {
+        // Create the Season record first
+        const createdSeason = await prisma.season.upsert({
+          where: { seriesId_seasonNumber: { seriesId: series.id, seasonNumber: season } },
+          update: {},
+          create: {
+            seriesId:     series.id,
+            seasonNumber: season,
+            title:        `Season ${season}`,
+            description:  `Season ${season} of ${s.title}`,
+            releaseDate:  new Date(s.releaseDate),
+          },
+        });
+
         for (let ep = 1; ep <= s.episodesPerSeason; ep++) {
           episodeInserts.push(
-            prisma.episode.create({
-              data: {
+            prisma.episode.upsert({
+              where: {
+                seriesId_seasonNumber_episodeNumber: {
+                  seriesId: series.id,
+                  seasonNumber: season,
+                  episodeNumber: ep,
+                },
+              },
+              update: {},
+              create: {
                 seriesId:      series.id,
+                seasonId:      createdSeason.id,
                 title:         `S${season}E${String(ep).padStart(2, '0')} — ${s.title}`,
                 description:   `Season ${season}, Episode ${ep}`,
                 seasonNumber:  season,
                 episodeNumber: ep,
                 duration:      42,
                 releaseDate:   new Date(s.releaseDate),
+                status:        'PUBLISHED',
               },
             }),
           );

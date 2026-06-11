@@ -47,88 +47,139 @@ enum UserRole {
 }
 
 model Movie {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  posterUrl   String
-  bannerUrl   String
-  trailerUrl  String?
-  duration    Int
-  releaseDate DateTime
-  rating      Float    @default(0)
-  views       Int      @default(0)
-  language    String   @default("en")
-  subtitles   String[] @default([])
-  cast        String[]
-  director    String
-  genre       Genre[]
-  status      ContentStatus @default(PUBLISHED)
-  
-  bunnyStreamId String?
+  id            String   @id @default(cuid())
+  title         String
+  originalTitle String?
+  description   String
+  posterUrl     String
+  bannerUrl     String
+  trailerUrl    String?
+  duration      Int
+  releaseDate   DateTime
+  releaseYear   Int?
+  rating        Float    @default(0)
+  views         Int      @default(0)
+  language      String   @default("en")
+  country       String?
+  ageRating     String?
+  subtitles     String[] @default([])
+  cast          String[]
+  director      String
+  genre         Genre[]
+  status        ContentStatus @default(DRAFT)
+  isFeatured    Boolean  @default(false)
+  isTrending    Boolean  @default(false)
+  isRecommended Boolean  @default(false)
+
+  bunnyStreamId  String?
   bunnyStreamUrl String?
-  hlsUrl      String?
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  hlsUrl         String?
 
-  watchHistory  WatchHistory[]
-  watchlist     Watchlist[]
-  ratings       Rating[]
-  comments      Comment[]
-  reviews       Review[]
-  ads           Ad[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
+  watchHistory WatchHistory[]
+  watchlist    Watchlist[]
+  ratings      Rating[]
+  comments     Comment[]
+  reviews      Review[]
+  ads          Ad[]
+
+  @@index([status])
+  @@index([isFeatured])
+  @@index([isTrending])
   @@map("movies")
 }
 
 model Series {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  posterUrl   String
-  bannerUrl   String
-  trailerUrl  String?
-  releaseDate DateTime
-  rating      Float    @default(0)
-  views       Int      @default(0)
-  language    String   @default("en")
-  cast        String[]
-  director    String
-  genre       Genre[]
-  status      ContentStatus @default(PUBLISHED)
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String        @id @default(cuid())
+  title         String
+  originalTitle String?
+  description   String
+  posterUrl     String
+  bannerUrl     String
+  trailerUrl    String?
+  releaseDate   DateTime
+  releaseYear   Int?
+  rating        Float         @default(0)
+  views         Int           @default(0)
+  language      String        @default("en")
+  country       String?
+  ageRating     String?
+  cast          String[]
+  director      String
+  genre         Genre[]
+  status        ContentStatus @default(DRAFT)
+  seriesStatus  SeriesStatus  @default(ONGOING)
+  isFeatured    Boolean       @default(false)
+  isTrending    Boolean       @default(false)
+  isRecommended Boolean       @default(false)
 
-  episodes    Episode[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seasons      Season[]
+  episodes     Episode[]
   watchHistory WatchHistory[]
-  watchlist   Watchlist[]
-  ratings     Rating[]
-  comments    Comment[]
+  watchlist    Watchlist[]
+  ratings      Rating[]
+  comments     Comment[]
 
+  @@index([status])
   @@map("series")
 }
 
-model Episode {
-  id        String   @id @default(cuid())
-  seriesId  String
-  series    Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
-  
-  title     String
-  description String
-  episodeNumber Int
+enum SeriesStatus {
+  ONGOING
+  COMPLETED
+  UPCOMING
+}
+
+model Season {
+  id          String   @id @default(cuid())
+  seriesId    String
+  series      Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   seasonNumber Int
-  duration  Int
-  releaseDate DateTime
-  
-  bunnyStreamId String?
+  title       String
+  description String?
+  releaseDate DateTime?
+  posterUrl   String?
+  status      ContentStatus @default(PUBLISHED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  episodes Episode[]
+
+  @@unique([seriesId, seasonNumber])
+  @@map("seasons")
+}
+
+model Episode {
+  id            String   @id @default(cuid())
+  seriesId      String
+  series        Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  seasonId      String?
+  season        Season?  @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  title         String
+  description   String
+  episodeNumber Int
+  seasonNumber  Int
+  duration      Int
+  releaseDate   DateTime
+  thumbnailUrl  String?
+  status        ContentStatus @default(PUBLISHED)
+
+  bunnyStreamId  String?
   bunnyStreamUrl String?
-  hlsUrl    String?
-  
+  hlsUrl         String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([seriesId, seasonNumber, episodeNumber])
+  @@index([seriesId])
+  @@index([seasonId])
   @@map("episodes")
 }
 

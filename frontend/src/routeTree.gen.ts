@@ -24,8 +24,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as WatchIdRouteImport } from './routes/watch.$id'
+import { Route as SeriesIdRouteImport } from './routes/series.$id'
+import { Route as MovieIdRouteImport } from './routes/movie.$id'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSeriesManagerRouteImport } from './routes/admin.series-manager'
 import { Route as AdminLayoutRouteImport } from './routes/admin.layout'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminContentManagerRouteImport } from './routes/admin.content-manager'
@@ -108,6 +111,16 @@ const WatchIdRoute = WatchIdRouteImport.update({
   path: '/watch/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeriesIdRoute = SeriesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => SeriesRoute,
+} as any)
+const MovieIdRoute = MovieIdRouteImport.update({
+  id: '/movie/$id',
+  path: '/movie/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -116,6 +129,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSeriesManagerRoute = AdminSeriesManagerRouteImport.update({
+  id: '/series-manager',
+  path: '/series-manager',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLayoutRoute = AdminLayoutRouteImport.update({
@@ -160,7 +178,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRoute
+  '/series': typeof SeriesRouteWithChildren
   '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -168,8 +186,11 @@ export interface FileRoutesByFullPath {
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/layout': typeof AdminLayoutRoute
+  '/admin/series-manager': typeof AdminSeriesManagerRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/movie/$id': typeof MovieIdRoute
+  '/series/$id': typeof SeriesIdRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
@@ -184,7 +205,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRoute
+  '/series': typeof SeriesRouteWithChildren
   '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -192,8 +213,11 @@ export interface FileRoutesByTo {
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/layout': typeof AdminLayoutRoute
+  '/admin/series-manager': typeof AdminSeriesManagerRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/movie/$id': typeof MovieIdRoute
+  '/series/$id': typeof SeriesIdRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
@@ -210,7 +234,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
-  '/series': typeof SeriesRoute
+  '/series': typeof SeriesRouteWithChildren
   '/signup': typeof SignupRoute
   '/watchlist': typeof WatchlistRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -218,8 +242,11 @@ export interface FileRoutesById {
   '/admin/content-manager': typeof AdminContentManagerRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/layout': typeof AdminLayoutRoute
+  '/admin/series-manager': typeof AdminSeriesManagerRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/movie/$id': typeof MovieIdRoute
+  '/series/$id': typeof SeriesIdRoute
   '/watch/$id': typeof WatchIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/movie-detail/$id': typeof AdminMovieDetailIdRoute
@@ -245,8 +272,11 @@ export interface FileRouteTypes {
     | '/admin/content-manager'
     | '/admin/dashboard'
     | '/admin/layout'
+    | '/admin/series-manager'
     | '/admin/settings'
     | '/admin/users'
+    | '/movie/$id'
+    | '/series/$id'
     | '/watch/$id'
     | '/admin/'
     | '/admin/movie-detail/$id'
@@ -269,8 +299,11 @@ export interface FileRouteTypes {
     | '/admin/content-manager'
     | '/admin/dashboard'
     | '/admin/layout'
+    | '/admin/series-manager'
     | '/admin/settings'
     | '/admin/users'
+    | '/movie/$id'
+    | '/series/$id'
     | '/watch/$id'
     | '/admin'
     | '/admin/movie-detail/$id'
@@ -294,8 +327,11 @@ export interface FileRouteTypes {
     | '/admin/content-manager'
     | '/admin/dashboard'
     | '/admin/layout'
+    | '/admin/series-manager'
     | '/admin/settings'
     | '/admin/users'
+    | '/movie/$id'
+    | '/series/$id'
     | '/watch/$id'
     | '/admin/'
     | '/admin/movie-detail/$id'
@@ -312,9 +348,10 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
   SearchRoute: typeof SearchRoute
-  SeriesRoute: typeof SeriesRoute
+  SeriesRoute: typeof SeriesRouteWithChildren
   SignupRoute: typeof SignupRoute
   WatchlistRoute: typeof WatchlistRoute
+  MovieIdRoute: typeof MovieIdRoute
   WatchIdRoute: typeof WatchIdRoute
 }
 
@@ -425,6 +462,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/series/$id': {
+      id: '/series/$id'
+      path: '/$id'
+      fullPath: '/series/$id'
+      preLoaderRoute: typeof SeriesIdRouteImport
+      parentRoute: typeof SeriesRoute
+    }
+    '/movie/$id': {
+      id: '/movie/$id'
+      path: '/movie/$id'
+      fullPath: '/movie/$id'
+      preLoaderRoute: typeof MovieIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -437,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/series-manager': {
+      id: '/admin/series-manager'
+      path: '/series-manager'
+      fullPath: '/admin/series-manager'
+      preLoaderRoute: typeof AdminSeriesManagerRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/layout': {
@@ -490,6 +548,7 @@ interface AdminRouteChildren {
   AdminContentManagerRoute: typeof AdminContentManagerRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminLayoutRoute: typeof AdminLayoutRoute
+  AdminSeriesManagerRoute: typeof AdminSeriesManagerRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -502,6 +561,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentManagerRoute: AdminContentManagerRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminLayoutRoute: AdminLayoutRoute,
+  AdminSeriesManagerRoute: AdminSeriesManagerRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -509,6 +569,17 @@ const AdminRouteChildren: AdminRouteChildren = {
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface SeriesRouteChildren {
+  SeriesIdRoute: typeof SeriesIdRoute
+}
+
+const SeriesRouteChildren: SeriesRouteChildren = {
+  SeriesIdRoute: SeriesIdRoute,
+}
+
+const SeriesRouteWithChildren =
+  SeriesRoute._addFileChildren(SeriesRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -521,9 +592,10 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,
   SearchRoute: SearchRoute,
-  SeriesRoute: SeriesRoute,
+  SeriesRoute: SeriesRouteWithChildren,
   SignupRoute: SignupRoute,
   WatchlistRoute: WatchlistRoute,
+  MovieIdRoute: MovieIdRoute,
   WatchIdRoute: WatchIdRoute,
 }
 export const routeTree = rootRouteImport

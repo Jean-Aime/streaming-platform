@@ -34,14 +34,16 @@ function Index() {
   const { movies: newMovies, loading: loadingNew } = useNewReleases();
   const { movies: allMovies, loading: loadingAll } = useMovies();
 
-  // Convert backend movie to display format
-  const toDisplay = (movies: typeof trendingMovies): DisplayItem[] =>
+  // Convert backend movie to display format — pass real ID so links work
+  const toDisplay = (movies: typeof trendingMovies) =>
     movies.map((m) => ({
-      title: m.title,
-      image: m.posterUrl,
-      subtitle: m.director,
-      genre: (m.genre?.[0]?.name?.toLowerCase() ?? "drama") as Genre,
-      badge: { text: "Movie", variant: "green" as const },
+      title:       m.title,
+      image:       m.posterUrl,
+      subtitle:    m.director,
+      genre:       (m.genre?.[0]?.name?.toLowerCase() ?? "drama") as Genre,
+      contentId:   m.id,
+      contentType: "movie" as const,
+      badge:       { text: "Movie", variant: "green" as const },
     }));
 
   // Use API data when available, fall back to mock data while loading

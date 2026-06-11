@@ -111,6 +111,7 @@ export class MoviesService {
           { title: { contains: query, mode: 'insensitive' } },
           { description: { contains: query, mode: 'insensitive' } },
           { director: { contains: query, mode: 'insensitive' } },
+          { cast: { has: query } },
         ],
         status: 'PUBLISHED',
       },

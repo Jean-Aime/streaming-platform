@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Film, Users, BarChart3, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Film, Tv, Users, BarChart3, Settings, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -16,11 +16,13 @@ export const Route = createFileRoute("/admin/layout")({
 });
 
 const adminNavItems = [
-  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/content-manager", label: "Content", icon: Film },
-  { to: "/admin/users", label: "Users", icon: Users },
-  { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/admin/settings", label: "Settings", icon: Settings },
+  { to: "/admin/dashboard",       label: "Dashboard",    icon: LayoutDashboard },
+  { to: "/admin/content",         label: "Library",      icon: Film },
+  { to: "/admin/content-manager", label: "Add Movie",    icon: Film },
+  { to: "/admin/series-manager",  label: "Add Series",   icon: Tv },
+  { to: "/admin/users",           label: "Users",        icon: Users },
+  { to: "/admin/analytics",       label: "Analytics",    icon: BarChart3 },
+  { to: "/admin/settings",        label: "Settings",     icon: Settings },
 ];
 
 function AdminLayoutWrapper() {

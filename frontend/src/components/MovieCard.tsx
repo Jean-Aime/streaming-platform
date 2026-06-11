@@ -7,6 +7,9 @@ interface MovieCardProps {
   image: string;
   title: string;
   subtitle: string;
+  /** Real database ID — if provided, links to /movie/:id or /series/:id */
+  contentId?: string;
+  contentType?: "movie" | "series";
   badge?: {
     text: string;
     variant: "green" | "teal" | "orange" | "red";
@@ -14,19 +17,31 @@ interface MovieCardProps {
 }
 
 const badgeStyles = {
-  green: "bg-badge-green text-primary-foreground",
-  teal: "bg-badge-teal text-background",
+  green:  "bg-badge-green text-primary-foreground",
+  teal:   "bg-badge-teal text-background",
   orange: "bg-badge-orange text-background",
-  red: "bg-badge-red text-primary-foreground",
+  red:    "bg-badge-red text-primary-foreground",
 };
 
-export function MovieCard({ image, title, subtitle, badge }: MovieCardProps) {
+export function MovieCard({ image, title, subtitle, badge, contentId, contentType }: MovieCardProps) {
   const [hovered, setHovered] = useState(false);
+
+  // Determine the correct link destination
+  // - If we have a real DB id + type → go to /movie/$id or /series/$id
+  // - Otherwise fall back to the legacy /watch/$id (title-based) route
+  const isRealId = contentId && /^[a-z0-9]{20,}$/i.test(contentId);
+
+  const linkTo  = isRealId
+    ? (contentType === "series" ? "/series/$id" : "/movie/$id")
+    : "/watch/$id";
+  const linkParams = isRealId
+    ? { id: contentId }
+    : { id: encodeURIComponent(title) };
 
   return (
     <Link
-      to="/watch/$id"
-      params={{ id: title }}
+      to={linkTo as any}
+      params={linkParams as any}
       className="group relative flex-shrink-0 cursor-pointer"
       style={{ width: "200px" }}
       onMouseEnter={() => setHovered(true)}
@@ -44,7 +59,7 @@ export function MovieCard({ image, title, subtitle, badge }: MovieCardProps) {
           )}
         />
 
-        {/* Bottom gradient for text readability */}
+        {/* Bottom gradient */}
         <div className="absolute inset-0 card-gradient" />
 
         {/* Hover Overlay */}
@@ -71,7 +86,7 @@ export function MovieCard({ image, title, subtitle, badge }: MovieCardProps) {
           </span>
         )}
 
-        {/* Title overlay at bottom */}
+        {/* Title overlay */}
         <div className="absolute bottom-0 left-0 right-0 p-3">
           <h3 className="truncate text-sm font-bold text-white drop-shadow-md">{title}</h3>
           <p className="truncate text-xs text-white/70">{subtitle}</p>
@@ -80,4 +95,3 @@ export function MovieCard({ image, title, subtitle, badge }: MovieCardProps) {
     </Link>
   );
 }
-

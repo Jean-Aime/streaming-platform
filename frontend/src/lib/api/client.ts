@@ -148,12 +148,45 @@ export const movieApi = {
 
 // Series API
 export const seriesApi = {
-  getAll: (skip = 0, take = 20) => 
-    apiClient.get(`/series?skip=${skip}&take=${take}`),
-  getById: (id: string) => 
-    apiClient.get(`/series/${id}`),
-  getTrending: (limit = 10) => 
-    apiClient.get(`/series/trending?limit=${limit}`),
+  getAll: (skip = 0, take = 20) =>
+    apiClient.get<any>(`/series?skip=${skip}&take=${take}`),
+  getById: (id: string) =>
+    apiClient.get<any>(`/series/${id}`),
+  getTrending: (limit = 10) =>
+    apiClient.get<any>(`/series/trending?limit=${limit}`),
+  getNewReleases: (limit = 10) =>
+    apiClient.get<any>(`/series/new-releases?limit=${limit}`),
+  search: (query: string, skip = 0, take = 20) =>
+    apiClient.get<any>(`/series/search?q=${encodeURIComponent(query)}&skip=${skip}&take=${take}`),
+  getSeasons: (id: string) =>
+    apiClient.get<any>(`/series/${id}/seasons`),
+  getEpisodesBySeason: (id: string, seasonNumber: number) =>
+    apiClient.get<any>(`/series/${id}/seasons/${seasonNumber}/episodes`),
+  // Admin
+  create: (data: any) =>
+    apiClient.post<any>('/admin/series', data),
+  update: (id: string, data: any) =>
+    apiClient.put<any>(`/admin/series/${id}`, data),
+  delete: (id: string) =>
+    apiClient.delete<any>(`/admin/series/${id}`),
+  publish: (id: string) =>
+    apiClient.post<any>(`/admin/series/${id}/publish`, {}),
+  unpublish: (id: string) =>
+    apiClient.post<any>(`/admin/series/${id}/unpublish`, {}),
+  // Seasons
+  createSeason: (seriesId: string, data: any) =>
+    apiClient.post<any>(`/admin/series/${seriesId}/seasons`, data),
+  updateSeason: (seriesId: string, seasonId: string, data: any) =>
+    apiClient.put<any>(`/admin/series/${seriesId}/seasons/${seasonId}`, data),
+  deleteSeason: (seriesId: string, seasonId: string) =>
+    apiClient.delete<any>(`/admin/series/${seriesId}/seasons/${seasonId}`),
+  // Episodes
+  createEpisode: (seriesId: string, data: any) =>
+    apiClient.post<any>(`/admin/series/${seriesId}/episodes`, data),
+  updateEpisode: (seriesId: string, episodeId: string, data: any) =>
+    apiClient.put<any>(`/admin/series/${seriesId}/episodes/${episodeId}`, data),
+  deleteEpisode: (seriesId: string, episodeId: string) =>
+    apiClient.delete<any>(`/admin/series/${seriesId}/episodes/${episodeId}`),
 };
 
 // Genre API

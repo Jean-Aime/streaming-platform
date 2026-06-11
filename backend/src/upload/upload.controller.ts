@@ -5,7 +5,6 @@ import {
   UseGuards,
   UseInterceptors,
   BadRequestException,
-  Param,
   Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';

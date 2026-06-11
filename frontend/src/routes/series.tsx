@@ -20,13 +20,15 @@ function SeriesPage() {
   const { t } = useI18n();
   const { series, loading, error } = useSeries();
 
-  // Convert API series to display format
+  // Convert API series to display format — include real ID for deep-linking
   const apiSeriesCards = series.map((s) => ({
-    title: s.title,
-    image: s.posterUrl,
-    subtitle: "",
-    genre: (s.genre?.[0]?.name ?? "drama") as any,
-    badge: { text: "Series", variant: "teal" as const },
+    title:       s.title,
+    image:       s.posterUrl,
+    subtitle:    "",
+    genre:       (s.genre?.[0]?.name ?? "drama") as any,
+    contentId:   s.id,
+    contentType: "series" as const,
+    badge:       { text: "Series", variant: "teal" as const },
   }));
 
   // Fallback to mock data while loading or on error
