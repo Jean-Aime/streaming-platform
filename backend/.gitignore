@@ -26,3 +26,6 @@ lerna-debug.log*
 
 # Prisma
 prisma/migrations
+
+# Uploaded files (served at runtime, not committed)
+uploads/
